@@ -28,7 +28,7 @@ export function ThemeToggle({ className, isMobile = false }: ThemeToggleProps) {
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="ghost"
-                            className="w-full flex items-center justify-start px-4 py-2 text-base cursor-pointer text-white"
+                            className="w-full flex items-center justify-start px-4 py-2 text-base cursor-pointer"
                         >
                             <div className="flex items-center gap-3">
                                 {theme === 'dark' ? (
@@ -38,7 +38,7 @@ export function ThemeToggle({ className, isMobile = false }: ThemeToggleProps) {
                                 ) : (
                                     <Monitor className="h-5 w-5" />
                                 )}
-                                <span>Theme: {theme.charAt(0).toUpperCase() + theme.slice(1)}</span>
+                                <span>{theme.charAt(0).toUpperCase() + theme.slice(1)}</span>
                             </div>
                         </Button>
                     </DropdownMenuTrigger>
@@ -46,6 +46,7 @@ export function ThemeToggle({ className, isMobile = false }: ThemeToggleProps) {
                         align="start"
                         className="w-48"
                         sideOffset={5}
+                        avoidCollisions={true}
                         alignOffset={-10}
                     >
                         <DropdownMenuItem
@@ -90,8 +91,13 @@ export function ThemeToggle({ className, isMobile = false }: ThemeToggleProps) {
                     )}
                     aria-label="Toggle theme"
                 >
-                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    {theme === "light" ? (
+                        <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                    ) : theme === "dark" ? (
+                        <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    ) : (
+                        <Monitor className="h-[1.2rem] w-[1.2rem]" />
+                    )}
                     <span className="sr-only">Toggle theme</span>
                 </Button>
             </DropdownMenuTrigger>

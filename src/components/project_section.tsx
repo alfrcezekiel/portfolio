@@ -22,7 +22,7 @@ const ProjectSection = () => {
                 <ProjectPanel
                     side="left"
                     title="Clinic Management System"
-                    description="The Clinic Management System is a web-based full-stack application designed to streamline and optimize clinic operations. It enables patients to conveniently schedule appointments online, reducing administrative workload and wait times. The system also facilitates the secure management of electronic health records (EHRs), ensuring accurate, efficient, and accessible patient information while minimizing the risks of human errors and data loss."
+                    description="Clinic Management System is a web-based full-stack application designed to streamline and optimize clinic operations. It enables patients to conveniently schedule appointments online, reducing administrative workload and wait times. The system also facilitates the secure management of electronic health records (EHRs), ensuring accurate, efficient, and accessible patient information while minimizing the risks of human errors and data loss."
                     stack={[
                         "React",
                         "Node.js",

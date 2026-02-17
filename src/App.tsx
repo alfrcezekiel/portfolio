@@ -11,13 +11,14 @@ const App = () => {
     document.title = "Aelfric Ezekiel Amor";
   }, [])
 
+
   return (
     <ThemeProvider>
-      <div className="bg-gradient-to-br from-black overflow-hidden to-white min-h-dvh">
+      <div className="bg-gradient-to-br overflow-hidden min-h-dvh transition-colors duration-300 dark:from-gray-900 dark:to-black from-white to-gray-300">
         <NavigationMenu />
         <MainHeroSection />
       </div>
-      <div className=" bg-black min-w-full min-h-dvh">
+      <div className="bg-gradient-to-br overflow-hidden min-h-dvh transition-colors duration-300 dark:from-gray-900 dark:to-black from-white to-gray-300">
         <AboutSection />
         <ProjectSection />
       </div>

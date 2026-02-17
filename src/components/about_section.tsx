@@ -6,13 +6,13 @@ interface AboutSectionProps {
     className?: string;
 }
 
-const AboutSection = ({className }: AboutSectionProps) => {
+const AboutSection = ({ className }: AboutSectionProps) => {
     const { isDark } = useTheme();
     const bg = isDark ? "bg-black" : "bg-white";
     const text = isDark ? "text-white/80" : "text-black";
     const subtext = isDark ? "text-white/80" : "text-neutral-700";
-    const panel = isDark ? "backdrop-blur-md border border-white/10 bg-gradient-to-br from-white/5 to-transparent" :
-        "backdrop-blur-md border border-black/10 bg-gradient-to-br from-black/5 to-transparent";
+    const panel = isDark ? "backdrop-blur-md border border-white/10 bg-gradient-to-br from-white/5 to-transparent" : "backdrop-blur-md border border-black/10 bg-gradient-to-br from-black/5 to-transparent";
+
     const techStack: string[] = [
         "JavaScript",
         "HTML",
@@ -26,8 +26,10 @@ const AboutSection = ({className }: AboutSectionProps) => {
         "Express.js",
         "SQL",
         "MySQL",
+        "PostgreSQL",
         "Git",
         "Tailwind CSS",
+        "Next.js",
         "PHP",
         "Python",
         "Postman",

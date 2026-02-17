@@ -1,4 +1,3 @@
-// src/context/theme-context.tsx
 'use client';
 
 import { createContext, useEffect, useState } from 'react';

@@ -38,8 +38,7 @@ const ProjectPanel = ({ side, title, description, stack, liveURL, gitHubURL, img
 
     return (
         <div
-            className={`flex flex-col gap-5 p-8 rounded-2xl backdrop-blur-md border ${themeStyles.container} shadow-xl
-                ${side === "left" ? "items-start text-left" : "items-start lg:items-end lg:text-right"}`}
+            className={`flex flex-col gap-5 p-8 rounded-2xl backdrop-blur-md border ${themeStyles.container} shadow-xl ${side === "left" ? "items-start text-left" : "items-start lg:items-end lg:text-right"}`}
         >
             <h2 className={`text-3xl md:text-4xl lg:text-4xl font-extrabold tracking-tight ${themeStyles.text.primary} font-mono text-wrap`}>
                 {title}
@@ -61,7 +60,7 @@ const ProjectPanel = ({ side, title, description, stack, liveURL, gitHubURL, img
                         to={liveURL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`px-6 py-3 rounded-2xl ${themeStyles.button} font-medium font-mono shadow hover:bg-white hover:text-black transition-colors duration-300 ${!liveURL ? 'opacity-50' : ''}`}
+                        className={`px-6 py-3 rounded-2xl ${themeStyles.button} font-medium font-mono shadow hover:bg-white hover:text-black transition-colors duration-300 ${!liveURL ? 'opacity-50 disabled:cursor-not-allowed' : ''}`}
                     >
                         <ExternalLink className="w-6 h-6" aria-hidden="true" />
                     </Link>
@@ -71,7 +70,7 @@ const ProjectPanel = ({ side, title, description, stack, liveURL, gitHubURL, img
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => handleLiveURLClick(e, liveURL)}
-                        className={`px-6 py-3 rounded-2xl ${themeStyles.button} font-medium font-mono shadow hover:bg-white hover:text-black transition-colors duration-300 ${!liveURL ? 'opacity-50' : ''}`}
+                        className={`px-6 py-3 rounded-2xl ${themeStyles.button} font-medium font-mono shadow hover:bg-white hover:text-black transition-colors duration-300 ${!liveURL ? 'opacity-50 disabled:cursor-not-allowed' : ''}`}
                     >
                         <ExternalLink className="w-6 h-6" aria-hidden="true" />
                     </Link>
