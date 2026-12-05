@@ -2,9 +2,44 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image" href="/image.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kiel Porfolio</title>
+    <title>Aelfric Ezekiel Amor (Iwiwi) · Full-stack Developer</title>
+    <meta
+      name="description"
+      content="Aelfric Ezekiel Amor (Iwiwi), full-stack developer from Iloilo City, Philippines. Next.js, NestJS, PostgreSQL and Supabase. Open to junior and full-stack roles."
+    />
+    <link rel="canonical" href="https://aelfricezekielamor.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#fafaf9" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aelfricezekielamor.vercel.app/" />
+    <meta property="og:site_name" content="Aelfric Ezekiel Amor" />
+    <meta property="og:title" content="Aelfric Ezekiel Amor (Iwiwi) · Full-stack Developer" />
+    <meta
+      property="og:description"
+      content="Full-stack developer from Iloilo City, Philippines. Next.js, NestJS, PostgreSQL and Supabase."
+    />
+    <!-- TODO: replace with a 1200x630 og-image.png; the portrait is an interim image. -->
+    <meta property="og:image" content="https://aelfricezekielamor.vercel.app/image.jpg" />
+    <meta property="og:image:alt" content="Portrait of Aelfric Ezekiel Amor" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Aelfric Ezekiel Amor (Iwiwi) · Full-stack Developer" />
+    <meta
+      name="twitter:description"
+      content="Full-stack developer from Iloilo City, Philippines. Next.js, NestJS, PostgreSQL and Supabase."
+    />
+    <meta name="twitter:image" content="https://aelfricezekielamor.vercel.app/image.jpg" />
+
+    <!-- Apply the saved theme before first paint to avoid a flash. -->
+    <script>
+      try {
+        var t = localStorage.getItem("portfolio-theme");
+        var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
