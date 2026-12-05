@@ -1,69 +1,43 @@
-# React + TypeScript + Vite
+# Aelfric Ezekiel Amor (Iwiwi) · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Single-page portfolio with a command palette (⌘K / Ctrl+K) and a role-typing terminal.
+Live at <https://aelfricezekielamor.vercel.app>.
 
-Currently, two official plugins are available:
+Built with React 19, Vite 7, TypeScript, Tailwind CSS 4 and [cmdk](https://cmdk.paco.me).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run it
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run lint
+npm run typecheck
+npm run build      # outputs dist/
+npm run preview    # serves the build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Where things are
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Path | What |
+| --- | --- |
+| `src/data/portfolio.ts` | **All content** (typed). Edit this to change text, projects, skills, links. |
+| `src/index.css` | Design tokens (colors, radii, fonts), keyframes, reduced-motion rules |
+| `src/components/` | `Header`, `Hero`, `HeroTerminal`, `Section`, `SectionHeading`, `Footer` |
+| `src/components/sections/` | One file per page section |
+| `src/components/stack/` | Tech stack: `Marquee`, `InstallLog`, `StackGrid`, `Monogram` |
+| `src/components/palette/` | `CommandPalette` |
+| `src/components/ui/` | Small shared pieces (`TerminalCard`, `ButtonLink`, `Chip`, icons…) |
+| `src/hooks/` | `useTypewriter`, `useInView`, `useReducedMotion` |
+| `src/lib/palette-items.ts` | Builds the palette groups from the data file |
+| `public/resume.pdf` | Résumé served by every "Download résumé" link |
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Keyboard
+
+- `⌘K` / `Ctrl+K`: open or close the command palette
+- `g` then `a` `s` `p` `e` `k` `c` `i`: jump to about, stack, projects, experience, skills, certificates, interests
+
+## Placeholders
+
+Search the code for `TODO`. Still waiting on: project screenshots (Lakat Iloilo, CITE Module Tracker),
+Lakat Iloilo live and case-study links, certificate links, Web Security and Code Testing skills,
+an updated `public/resume.pdf`, and a 1200×630 Open Graph image.
