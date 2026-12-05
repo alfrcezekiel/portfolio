@@ -1,30 +1,35 @@
-import NavigationMenu from "@/components/navigation_menu";
-import MainHeroSection from "@/components/main_hero_section";
-import { useEffect } from "react"
-import ProjectSection from "@/components/project_section";
-import Footer from "@/components/footer";
-import AboutSection from "@/components/about_section";
-import { ThemeProvider } from "@/context/theme-context";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { Footer } from "@/components/Footer";
+import { TechStack } from "@/components/sections/TechStack";
+import { Projects } from "@/components/sections/Projects";
+import { Experience } from "@/components/sections/Experience";
+import { Skills } from "@/components/sections/Skills";
+import { Certificates } from "@/components/sections/Certificates";
+import { Interests } from "@/components/sections/Interests";
+import { Contact } from "@/components/sections/Contact";
 
-const App = () => {
-  useEffect(() => {
-    document.title = "Aelfric Ezekiel Amor";
-  }, [])
-
-
+export default function App() {
   return (
-    <ThemeProvider>
-      <div className="bg-gradient-to-br overflow-hidden min-h-dvh transition-colors duration-300 dark:from-gray-900 dark:to-black from-white to-gray-300">
-        <NavigationMenu />
-        <MainHeroSection />
-      </div>
-      <div className="bg-gradient-to-br overflow-hidden min-h-dvh transition-colors duration-300 dark:from-gray-900 dark:to-black from-white to-gray-300">
-        <AboutSection />
-        <ProjectSection />
-      </div>
+    <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-btn bg-accent px-4 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <TechStack />
+        <Projects />
+        <Experience />
+        <Skills />
+        <Certificates />
+        <Interests />
+        <Contact />
+      </main>
       <Footer />
-    </ThemeProvider>
-  )
+    </>
+  );
 }
-
-export default App
