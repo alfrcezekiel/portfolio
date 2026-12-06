@@ -4,7 +4,7 @@ import { GitHubIcon } from "@/components/ui/icons";
 export function Footer() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 font-mono text-xs text-muted sm:flex-row sm:px-6">
+      <div data-reveal="fade" className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 font-mono text-xs text-muted sm:flex-row sm:px-6">
         <p>
           © {new Date().getFullYear()} {profile.name}
         </p>

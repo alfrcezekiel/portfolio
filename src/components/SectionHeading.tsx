@@ -10,7 +10,7 @@ interface SectionHeadingProps {
 /** `01 · $ npm ls --depth=0` label above the section title. */
 export function SectionHeading({ id, index, command, title, tone = "page" }: SectionHeadingProps) {
   return (
-    <div className="mb-8">
+    <div data-reveal="up" className="mb-8">
       <p className={`font-mono text-sm ${tone === "page" ? "text-accent" : "text-term-role"}`}>
         {index} · <span aria-hidden="true">$ </span>
         {command}

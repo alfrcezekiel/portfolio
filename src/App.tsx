@@ -1,4 +1,10 @@
+import { useEffect } from "react";
 import { Header } from "@/components/Header";
+import { startMotion } from "@/lib/motion";
+import { SideNav } from "@/components/nav/SideNav";
+import { Activity } from "@/components/sections/Activity";
+import { navLinks } from "@/data/portfolio";
+import { useActiveSection } from "@/hooks/useActiveSection";
 import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { TechStack } from "@/components/sections/TechStack";
@@ -9,7 +15,11 @@ import { Certificates } from "@/components/sections/Certificates";
 import { Interests } from "@/components/sections/Interests";
 import { Contact } from "@/components/sections/Contact";
 
+const sectionIds = navLinks.map((link) => link.id);
+
 export default function App() {
+  const active = useActiveSection(sectionIds);
+  useEffect(() => startMotion(), []);
   return (
     <>
       <a
@@ -18,18 +28,23 @@ export default function App() {
       >
         Skip to content
       </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <TechStack />
-        <Projects />
-        <Experience />
-        <Skills />
-        <Certificates />
-        <Interests />
-        <Contact />
-      </main>
-      <Footer />
+      <div aria-hidden="true" className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 bg-accent" />
+      <SideNav active={active} />
+      <div className="lg:pl-64">
+        <Header active={active} />
+        <main id="main">
+          <Hero />
+          <TechStack />
+          <Projects />
+          <Experience />
+          <Skills />
+          <Certificates />
+          <Interests />
+          <Activity />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </>
   );
 }

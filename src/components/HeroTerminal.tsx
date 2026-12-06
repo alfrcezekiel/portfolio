@@ -11,7 +11,7 @@ interface HeroTerminalProps {
   roleCount: number;
 }
 
-/** The `iwiwi@iloilo — zsh` window. On phones only `echo $ROLE` and the prompt show. */
+/** The `fric@iloilo — zsh` window. On phones only `echo $ROLE` and the prompt show. */
 export function HeroTerminal({ role, roleIndex, roleCount }: HeroTerminalProps) {
   const { openPalette } = useUi();
 
@@ -37,7 +37,7 @@ export function HeroTerminal({ role, roleIndex, roleCount }: HeroTerminalProps) 
   );
 
   return (
-    <TerminalCard title="iwiwi@iloilo — zsh" footer={promptBar} bodyClassName="space-y-1">
+    <TerminalCard title="fric@iloilo — zsh" footer={promptBar} bodyClassName="space-y-1">
       <div className="hidden sm:block">
         <Prompt>whoami</Prompt>
         <p className="mb-3 text-term-muted">
