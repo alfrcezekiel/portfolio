@@ -8,7 +8,7 @@ const LINE_MS = 280;
 const MAX_LINES = 9;
 const categoryLabel = Object.fromEntries(stackCategories.map((c) => [c.id, c.logLabel]));
 
-/** Fake `npm install @iwiwi/stack`. Starts when scrolled into view. */
+/** Fake `npm install @fric/stack`. Starts when scrolled into view. */
 export function InstallLog() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
@@ -69,7 +69,7 @@ export function InstallLog() {
   return (
     <div ref={ref}>
       <TerminalCard title="install.log" actions={replay}>
-        <Prompt>npm install @iwiwi/stack</Prompt>
+        <Prompt>npm install @fric/stack</Prompt>
         <div aria-hidden="true" className="mt-1 min-h-[216px] overflow-hidden whitespace-nowrap">
           {visible.map((line) => (
             <p key={line.key}>{line.node}</p>
