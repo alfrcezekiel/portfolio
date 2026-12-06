@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw Strava export (GPS coordinates): never commit it.
+strava-export/
+export_*.zip
+
+# Environment files hold secrets (GITHUB_TOKEN…): only the example is committed.
+.env
+.env.*
+!.env.example
