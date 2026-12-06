@@ -10,7 +10,7 @@ export function Contact() {
   const { index, command } = sectionCommands.contact;
   return (
     <Section id="contact" withHeading={false}>
-      <div className="rounded-card border border-term-line bg-term p-6 text-term-fg sm:p-10">
+      <div data-reveal="scale" className="rounded-card border border-term-line bg-term p-6 text-term-fg sm:p-10">
         <SectionHeading
           id="contact-title"
           index={index}
@@ -36,7 +36,7 @@ export function Contact() {
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href={`mailto:${contact.email}`}>Email me</ButtonLink>
           <ButtonLink href={site.resumeHref} download={site.resumeFileName} variant="outline-dark">
-            Résumé <span aria-hidden="true">↓</span>
+            Resume <span aria-hidden="true">↓</span>
           </ButtonLink>
         </div>
       </div>

@@ -8,6 +8,7 @@ export function Interests() {
         {interests.map((interest) => (
           <li
             key={interest}
+            data-reveal="scale"
             className="rounded-full border border-line bg-surface px-4 py-2 font-mono text-sm text-fg"
           >
             {interest}

@@ -4,6 +4,51 @@
  */
 import clinicScreenshot from "@/assets/projects/clinic-management-system.png";
 import weitScreenshot from "@/assets/projects/weit.png";
+import covidMonitorScreenshot from "@/assets/projects/covid-monitor.webp";
+import hotelReservationScreenshot from "@/assets/projects/hotel-reservation.webp";
+import hotelVacationScreenshot from "@/assets/projects/hotel-vacation-rentals.webp";
+import lingawScreenshot from "@/assets/projects/lingaw-music-fest.webp";
+import travelEaseScreenshot from "@/assets/projects/travel-ease-web.webp";
+import lakatIloiloScreenshot from "@/assets/projects/lakat-iloilo.webp";
+import primeEnergyScreenshot from "@/assets/projects/prime-energy-help-center.webp";
+import {
+  siBootstrap,
+  siDocker,
+  siEjs,
+  siExpress,
+  siGit,
+  siGithub,
+  siHostinger,
+  siHtml5,
+  siJavascript,
+  siJquery,
+  siMysql,
+  siNestjs,
+  siNextdotjs,
+  siNodedotjs,
+  siPhp,
+  siPostgresql,
+  siPostman,
+  siPython,
+  siRailway,
+  siReact,
+  siSupabase,
+  siTailwindcss,
+  siTypeorm,
+  siTypescript,
+  siVercel,
+} from "simple-icons";
+import {
+  apidogLogo,
+  bunLogo,
+  devinLogo,
+  intellijLogo,
+  javaLogo,
+  microsoftLogo,
+  pycharmLogo,
+  sqlLogo,
+  vscodeLogo,
+} from "@/data/logos";
 
 /* ---------------------------------------------------------------- types */
 
@@ -15,6 +60,7 @@ export type SectionId =
   | "skills"
   | "certificates"
   | "interests"
+  | "activity"
   | "contact";
 
 export interface NavLink {
@@ -41,20 +87,33 @@ export interface Contact {
   github: { label: string; href: string };
 }
 
-export type StackCategory = "language" | "framework" | "database";
+export type StackCategory = "language" | "framework" | "database" | "devops" | "tool" | "ide";
+
+/** A single-color 24x24 logo (shape of simple-icons' SimpleIcon). */
+export interface Logo {
+  title: string;
+  /** Brand color without "#" (used by single-color logos). */
+  hex: string;
+  /** SVG path data for single-color logos. */
+  path: string;
+  /** Defaults to "0 0 24 24" (simple-icons). */
+  viewBox?: string;
+  /**
+   * Full-color logo: the SVG's inner markup, used instead of `path`. Static,
+   * trusted markup only; its ids are made unique per instance when rendered.
+   * (Not named `svg`: simple-icons objects already have an `svg` field.)
+   */
+  fullColorSvg?: string;
+}
+
 
 export interface StackItem {
   name: string;
   category: StackCategory;
-  usedIn: string;
+  /** Shown in the tech stack marquee and grid. */
+  logo: Logo;
   /** Package name printed by the fake `npm install` log. */
   pkg: string;
-  /** Two-letter badge text. */
-  monogram: string;
-  /** Badge background. Every color is checked for 4.5:1 with its text. */
-  color: string;
-  /** Use dark badge text instead of white (for light badge colors). */
-  darkText?: boolean;
 }
 
 export interface StackCategoryMeta {
@@ -80,15 +139,22 @@ export interface ProjectLink {
   href?: string;
 }
 
+export type ProjectType = "personal" | "academic" | "internship";
+
 export interface Project {
   id: string;
   title: string;
-  meta: string;
+  /** Short genre line above the title, e.g. "e-commerce · full-stack". */
+  genre: string;
+  /** Who it was built for. Leave undefined to hide the label. */
+  type?: ProjectType;
   description: string;
   stack: string[];
   links: ProjectLink[];
   /** Leave undefined to show the screenshot placeholder. */
   image?: string;
+  /** "contain" shows the whole image (small or portrait screenshots); default "cover". */
+  imageFit?: "cover" | "contain";
 }
 
 export interface ExperienceEntry {
@@ -99,7 +165,7 @@ export interface ExperienceEntry {
   title: string;
   org: string;
   description?: string;
-  kind: "work" | "education";
+  kind: "work" | "education" | "internship";
 }
 
 export interface Certificate {
@@ -109,7 +175,7 @@ export interface Certificate {
   issuer?: string;
   rank?: string;
   date: string;
-  /** TODO: add a link once the certificate is online. */
+  /** Link to the certificate file (omit when there is none). */
   href?: string;
 }
 
@@ -117,7 +183,6 @@ export interface Certificate {
 
 export const site = {
   url: "https://aelfricezekielamor.vercel.app",
-  /** TODO: résumé at public/resume.pdf predates the internship and faculty role. */
   resumeHref: "/resume.pdf",
   resumeFileName: "Aelfric-Ezekiel-Amor-Resume.pdf",
 } as const;
@@ -129,27 +194,22 @@ export const navLinks: NavLink[] = [
   { id: "experience", label: "experience" },
   { id: "skills", label: "skills" },
   { id: "certificates", label: "certificates" },
+  { id: "interests", label: "interests" },
+  { id: "activity", label: "activity" },
   { id: "contact", label: "contact" },
 ];
 
 export const profile: Profile = {
   name: "Aelfric Ezekiel Amor",
-  nickname: "Iwiwi",
-  headline: "Full-stack developer",
+  nickname: "Fric",
+  headline: "Full-stack Developer",
   location: "Iloilo City, Philippines",
   locationShort: "Iloilo City, PH",
   status: "Open to junior / full-stack roles",
   intro:
-    "Full-stack developer from Iloilo City, Philippines. I build web apps with Next.js, NestJS and PostgreSQL, and I have taught networking and database fundamentals.",
-  roles: [
-    "Full-stack Developer",
-    "Next.js + NestJS Engineer",
-    "PostgreSQL & Supabase Builder",
-    "Former IT Educator",
-    "Linux Tinkerer",
-    "AI Agent Orchestrator",
-  ],
-  heroStack: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Supabase"],
+    "Full-Stack Developer from Iloilo City, Philippines. I build scalable web apps and static websites that meets real business needs, and I'm looking to grow through real-world projects.",
+  roles: ["IT Instructor", "Software Developer", "Full Stack Developer", "UI/UX Designer"],
+  heroStack: ["React", "TypeScript", "Node.js", "JavaScript", "Supabase", "PostgreSQL", "MySQL"],
 };
 
 export const contact: Contact = {
@@ -166,52 +226,98 @@ export const contact: Contact = {
 
 export const stackCategories: StackCategoryMeta[] = [
   { id: "language", label: "Languages", logLabel: "language" },
-  { id: "framework", label: "Frameworks & libraries", logLabel: "framework/library" },
+  { id: "framework", label: "Frameworks & Libraries", logLabel: "framework/library" },
   { id: "database", label: "Database", logLabel: "database" },
+  { id: "devops", label: "DevOps & Deployment", logLabel: "devops" },
+  { id: "tool", label: "Tools", logLabel: "tool" },
+  { id: "ide", label: "IDEs", logLabel: "ide" },
 ];
 
 export const stack: StackItem[] = [
   // Languages
-  { name: "TypeScript", category: "language", usedIn: "Lakat Iloilo", pkg: "typescript", monogram: "TS", color: "#2f6fb3" },
-  { name: "JavaScript", category: "language", usedIn: "WeIT shop", pkg: "javascript", monogram: "JS", color: "#f7df1e", darkText: true },
-  { name: "HTML/CSS", category: "language", usedIn: "every project", pkg: "html-css", monogram: "HC", color: "#c2410c" },
-  { name: "PHP", category: "language", usedIn: "Help Center", pkg: "php", monogram: "Ph", color: "#4f5b93" },
-  { name: "Python", category: "language", usedIn: "coursework", pkg: "python", monogram: "Py", color: "#306998" },
-  { name: "Java", category: "language", usedIn: "coursework", pkg: "java", monogram: "Jv", color: "#b45309" },
-  { name: "SQL", category: "language", usedIn: "every backend", pkg: "sql", monogram: "SQ", color: "#0e7490" },
+  { name: "TypeScript", category: "language", logo: siTypescript, pkg: "typescript" },
+  { name: "JavaScript", category: "language", logo: siJavascript, pkg: "javascript" },
+  { name: "HTML/CSS", category: "language", logo: siHtml5, pkg: "html-css" },
+  { name: "PHP", category: "language", logo: siPhp, pkg: "php" },
+  { name: "Python", category: "language", logo: siPython, pkg: "python" },
+  { name: "Java", category: "language", logo: javaLogo, pkg: "java" },
+  { name: "SQL", category: "language", logo: sqlLogo, pkg: "sql" },
   // Frameworks & libraries
-  { name: "Next.js", category: "framework", usedIn: "Lakat Iloilo", pkg: "next", monogram: "Nx", color: "#18181b" },
-  { name: "React.js", category: "framework", usedIn: "Lakat Iloilo", pkg: "react", monogram: "Re", color: "#61dafb", darkText: true },
-  { name: "NestJS", category: "framework", usedIn: "Module Tracker", pkg: "@nestjs/core", monogram: "Ns", color: "#be123c" },
-  { name: "Express.js", category: "framework", usedIn: "WeIT shop", pkg: "express", monogram: "Ex", color: "#3f3f46" },
-  { name: "Tailwind CSS", category: "framework", usedIn: "Lakat Iloilo", pkg: "tailwindcss", monogram: "Tw", color: "#155e75" },
-  { name: "Bootstrap", category: "framework", usedIn: "school projects", pkg: "bootstrap", monogram: "Bs", color: "#7952b3" },
-  { name: "jQuery + AJAX", category: "framework", usedIn: "Help Center", pkg: "jquery", monogram: "jQ", color: "#0769ad" },
-  { name: "EJS", category: "framework", usedIn: "WeIT shop", pkg: "ejs", monogram: "Ej", color: "#a91e50" },
-  { name: "TypeORM", category: "framework", usedIn: "Module Tracker", pkg: "typeorm", monogram: "TO", color: "#9a3412" },
+  { name: "Next.js", category: "framework", logo: siNextdotjs, pkg: "next" },
+  { name: "React.js", category: "framework", logo: siReact, pkg: "react" },
+  { name: "NestJS", category: "framework", logo: siNestjs, pkg: "@nestjs/core" },
+  { name: "Express.js", category: "framework", logo: siExpress, pkg: "express" },
+  { name: "Tailwind CSS", category: "framework", logo: siTailwindcss, pkg: "tailwindcss" },
+  { name: "Bootstrap", category: "framework", logo: siBootstrap, pkg: "bootstrap" },
+  { name: "jQuery + AJAX", category: "framework", logo: siJquery, pkg: "jquery" },
+  { name: "EJS", category: "framework", logo: siEjs, pkg: "ejs" },
+  { name: "TypeORM", category: "framework", logo: siTypeorm, pkg: "typeorm" },
   // Database
-  { name: "PostgreSQL", category: "database", usedIn: "Lakat Iloilo", pkg: "pg", monogram: "Pg", color: "#336791" },
-  { name: "MySQL", category: "database", usedIn: "WeIT shop", pkg: "mysql2", monogram: "My", color: "#00758f" },
+  { name: "PostgreSQL", category: "database", logo: siPostgresql, pkg: "pg" },
+  { name: "MySQL", category: "database", logo: siMysql, pkg: "mysql2" },
+  // DevOps & deployment
+  { name: "Vercel", category: "devops", logo: siVercel, pkg: "vercel" },
+  { name: "Railway", category: "devops", logo: siRailway, pkg: "@railway/cli" },
+  { name: "Supabase", category: "devops", logo: siSupabase, pkg: "supabase" },
+  { name: "Docker", category: "devops", logo: siDocker, pkg: "docker" },
+  { name: "Hostinger", category: "devops", logo: siHostinger, pkg: "hostinger" },
+  // Tools
+  { name: "Apidog", category: "tool", logo: apidogLogo, pkg: "apidog-cli" },
+  { name: "Bun.js", category: "tool", logo: bunLogo, pkg: "bun" },
+  { name: "Git", category: "tool", logo: siGit, pkg: "git" },
+  { name: "GitHub", category: "tool", logo: siGithub, pkg: "@octokit/rest" },
+  { name: "Node.js", category: "tool", logo: siNodedotjs, pkg: "node" },
+  { name: "Postman", category: "tool", logo: siPostman, pkg: "postman" },
+  { name: "Microsoft Office (Word, Excel)", category: "tool", logo: microsoftLogo, pkg: "ms-office" },
+  // IDEs
+  { name: "VS Code", category: "ide", logo: vscodeLogo, pkg: "vscode" },
+  { name: "IntelliJ IDEA", category: "ide", logo: intellijLogo, pkg: "intellij-idea" },
+  { name: "PyCharm", category: "ide", logo: pycharmLogo, pkg: "pycharm" },
+  { name: "Devin Desktop", category: "ide", logo: devinLogo, pkg: "devin-desktop" },
 ];
 
 export const skills: SkillGroup[] = [
-  { id: "tools", title: "Tools", dir: "tools/", items: ["Git", "GitHub", "Node.js", "Bun.js", "Postman", "Apidog", "MS Office"] },
   {
     id: "ai",
     title: "AI & Automation",
     dir: "ai-automation/",
     items: ["AI-assisted development", "Claude", "Claude Code", "Gemini", "ChatGPT"],
   },
-  { id: "devops", title: "DevOps & Deployment", dir: "devops/", items: ["Vercel", "Railway", "Supabase", "Docker"] },
-  // TODO: fill in Web Security skills.
-  { id: "web-security", title: "Web Security", dir: "web-security/", items: [], todo: true },
-  // TODO: fill in Code Testing skills.
-  { id: "code-testing", title: "Code Testing", dir: "code-testing/", items: [], todo: true },
+  {
+    id: "web-security",
+    title: "Web Security",
+    dir: "web-security/",
+    items: [
+      "Static Application Security Testing (SAST)",
+      "Dynamic Application Security Testing (DAST)",
+      "Interactive Application Security Testing (IAST)",
+      "Secrets Scanning",
+      "Container & Infrastructure-as-Code (IaC) Scanning",
+      "SQL Injection",
+      "XSS",
+      "CSRF",
+    ],
+  },
+  {
+    id: "code-testing",
+    title: "Code Testing",
+    dir: "code-testing/",
+    items: [
+      "Static Code Analysis & Linting",
+      "Unit Testing",
+      "Integration Testing",
+      "End-to-End (E2E) Testing",
+      "System Testing",
+      "Regression Testing",
+      "Performance & Load Testing",
+      "Manual Code Review",
+    ],
+  },
   {
     id: "soft",
-    title: "Soft skills",
+    title: "Soft Skills",
     dir: "soft-skills/",
-    items: ["Communication", "Collaboration", "Problem solving", "Teamwork", "Decision making"],
+    items: ["Communication", "Collaboration", "Problem Solving", "Teamwork", "Decision Making"],
   },
 ];
 
@@ -219,27 +325,34 @@ export const projects: Project[] = [
   {
     id: "lakat-iloilo",
     title: "Lakat Iloilo",
-    meta: "geo-tourism · web app",
+    genre: "geo-tourism · web app",
+    type: "personal",
     description:
       "Geo-tourism discovery platform for Iloilo Province and City: mountains, landmarks, food and hotels on interactive maps.",
     stack: ["Next.js", "NestJS", "Supabase", "PostGIS", "Mapbox GL"],
-    // TODO: add the live and case study URLs.
-    links: [{ label: "Live" }, { label: "Case study" }],
+    links: [
+      { label: "Live", href: "https://www.lakatiloilo.com" },
+      { label: "GitHub", href: "https://github.com/alfrcezekiel/lakatiloilo" },
+    ],
+    image: lakatIloiloScreenshot,
   },
   {
-    id: "cite-module-tracker",
-    title: "CITE Module Tracker",
-    meta: "faculty tool · web app",
+    id: "prime-energy-help-center",
+    title: "Prime Energy Help Center",
+    genre: "content management · web app",
+    type: "internship",
     description:
-      "Logs faculty weekly modules and topics, and emails faculty when an update is overdue.",
-    stack: ["Next.js", "NestJS", "TypeORM", "PostgreSQL"],
-    // TODO: add a repo or live URL if it can be shared.
+      "Content management web app with dynamic categories, PDF and video uploads, and a public user portal. Deployed and maintained in production for a remote US client.",
+    stack: ["PHP", "jQuery", "AJAX", "MySQL"],
+    // No code link: the repository is not shared.
     links: [],
+    image: primeEnergyScreenshot,
   },
   {
     id: "clinic-management-system",
     title: "Clinic Management System",
-    meta: "healthcare · full-stack",
+    genre: "healthcare · full-stack",
+    type: "academic",
     description:
       "Patients book appointments online and staff manage electronic health records in one place, cutting wait times and paperwork.",
     stack: ["React", "Node.js", "Express.js", "Material UI", "Bun.js", "MySQL", "Tailwind CSS"],
@@ -252,12 +365,70 @@ export const projects: Project[] = [
   {
     id: "weit-shop",
     title: "WeIT: Online IT Essential Shop",
-    meta: "e-commerce · full-stack",
+    genre: "e-commerce · full-stack",
+    type: "academic",
     description:
       "E-commerce shop for computer parts and IT essentials, with product browsing, a shopping cart and online checkout.",
     stack: ["Node.js", "Express.js", "EJS", "Bootstrap", "MySQL"],
     links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/WeIT" }],
     image: weitScreenshot,
+  },
+  {
+    id: "hotel-vacation-rentals",
+    title: "Hotel and Vacation Rentals System",
+    genre: "hospitality · desktop app",
+    type: "academic",
+    description:
+      "Java Swing desktop app for booking hotels and vacation rentals: browse stays, view details, manage reservations, and handle check-in, check-out and payment.",
+    stack: ["Java", "Java Swing", "MySQL"],
+    links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/Hotel-and-Vacation-Rentals-System" }],
+    image: hotelVacationScreenshot,
+    imageFit: "contain",
+  },
+  {
+    id: "lingaw-music-fest",
+    title: "Lingaw Music Fest E-Commerce",
+    genre: "events · website",
+    type: "academic",
+    description:
+      "Website for Lingaw Music Fest with event schedules, ticket purchase and seat selection, featuring top Filipino artists.",
+    stack: ["HTML", "CSS"],
+    links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/E-Commerce-Events" }],
+    image: lingawScreenshot,
+  },
+  {
+    id: "covid-monitor",
+    title: "Covid Monitor",
+    genre: "healthcare · desktop app",
+    type: "academic",
+    description:
+      "Java Swing app for registering patients and tracking symptoms, classifying the type and severity of illness to help monitor COVID-19 cases.",
+    stack: ["Java", "Java Swing"],
+    links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/CovidMonitor" }],
+    image: covidMonitorScreenshot,
+    imageFit: "contain",
+  },
+  {
+    id: "travel-ease-web",
+    title: "Travel Ease Web",
+    genre: "travel · e-commerce",
+    type: "academic",
+    description:
+      "Travel agency site where users search, compare and book hotels and flights in one place.",
+    stack: ["PHP", "MySQL", "JavaScript", "Bootstrap", "HTML", "CSS"],
+    links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/TravelEaseWeb" }],
+    image: travelEaseScreenshot,
+  },
+  {
+    id: "hotel-reservation",
+    title: "Hotel Reservation",
+    genre: "hospitality · e-commerce",
+    type: "academic",
+    description:
+      "Hotel booking site for comparing hotels and rates, managing bookings, and handling check-in and check-out.",
+    stack: ["PHP", "MySQL", "JavaScript", "Bootstrap", "HTML", "CSS"],
+    links: [{ label: "GitHub", href: "https://github.com/alfrcezekiel/Hotel-Reservation" }],
+    image: hotelReservationScreenshot,
   },
 ];
 
@@ -266,18 +437,11 @@ export const experience: ExperienceEntry[] = [
     id: "faculty",
     hash: "e41a7c2",
     date: "Jul – Nov 2026",
-    title: "Faculty",
+    title: "IT Instructor",
     org: "PHINMA University of Iloilo",
-    description: "Taught networking and database fundamentals.",
+    description:
+      "Taught networking fundamentals, enabling students to understand end devices, network protocols, routing, IPv4 addressing, and the fundamental principles of Internet communication. Delivered database fundamentals instruction, developing students’ analytical and problem-solving skills in data management, database security, and protecting information in online environments.",
     kind: "work",
-  },
-  {
-    id: "bsit",
-    hash: "9c03f5d",
-    date: "2022 – 2026",
-    title: "BS Information Technology",
-    org: "PHINMA University of Iloilo",
-    kind: "education",
   },
   {
     id: "prime-energy",
@@ -286,8 +450,8 @@ export const experience: ExperienceEntry[] = [
     title: "Software Developer Intern",
     org: "Prime Energy Solar · remote, US client",
     description:
-      "Shipped a production PHP/jQuery/AJAX web app. Ran Git code reviews and pull requests on GitHub.",
-    kind: "work",
+      "Shipped a production-grade standalone web application using PHP, jQuery, and AJAX, improving internal content management workflows for a remote US-based client. Built and maintained the application's backend and frontend, ensuring seamless integration and optimal performance.",
+    kind: "internship",
   },
   {
     id: "student-assistant",
@@ -295,35 +459,43 @@ export const experience: ExperienceEntry[] = [
     date: "Jan 2023 – Dec 2025",
     title: "Student Assistant",
     org: "PHINMA UI Marketing Department",
-    description: "Verified high volumes of student records before enrollment.",
+    description:
+      "Verified and validated personal information for incoming student records, identifying discrepancies and ensuring data completeness and accuracy before entry into the enrollment system—processing high volumes with strict timelines.",
     kind: "work",
   },
 ];
 
 export const certificates: Certificate[] = [
-  { id: "prime-energy-internship", kind: "certificate", title: "Certificate of Completion", issuer: "Prime Energy Solar Internship", date: "Mar 2026" },
-  { id: "wadhwani-basic", kind: "certificate", title: "Certificate of Completion — Basic", issuer: "Wadhwani Foundation", date: "Apr 2026" },
+  { id: "prime-energy-internship", kind: "certificate", title: "Certificate of Completion", issuer: "Prime Energy Solar Internship", date: "Mar 2026",
+    href: "https://drive.google.com/file/d/1Y8u7KBw8CL1U2ky4Dq2EHoQgPP3e-afR/view?usp=sharing" },
+  { id: "wadhwani-basic", kind: "certificate", title: "Certificate of Completion — Basic", issuer: "Wadhwani Foundation", date: "Apr 2026",
+    href: "https://drive.google.com/file/d/1cuUfO6fdg7lxmys0QpKq2zTLXg6YUOqW/view?usp=sharing" },
   { id: "citedelia-programming", kind: "award", title: "CITEDELIA: Programming", rank: "2nd Runner-Up", date: "Sep 2025" },
-  { id: "cite-week-web-design", kind: "award", title: "CITE WEEK: Web Design", rank: "1st Runner-Up", date: "Sep 2024" },
-  { id: "binary-blitz", kind: "award", title: "Binary Blitz: IT Majors Unleashed", date: "Mar 2024" },
+  { id: "cite-week-web-design", kind: "award", title: "CITE WEEK: Web Design", rank: "1st Runner-Up", date: "Sep 2024",
+    href: "https://drive.google.com/file/d/1203ro5Las6t2XtpPyyarnsbl4GdWpdFM/view?usp=sharing" },
+  { id: "binary-blitz", kind: "award", title: "Binary Blitz: IT Majors Unleashed", date: "Mar 2024",
+    href: "https://drive.google.com/file/d/1jpRzOwCWeZS2V49iZNfjzNA43F07TZ9l/view?usp=sharing" },
 ];
 
 export const interests: string[] = [
-  "Local culture & tourism",
-  "Linux customization",
-  "Open-source tools",
-  "AI coding agents",
-  "Mentoring (F1 StackMind)",
+  "Web Applications",
+  "Static Websites",
+  "Linux Distributions",
+  "AI Coding Agents",
+  "Networking",
+  "Running",
+  "Hiking",
   "Photography",
 ];
 
 /** Command-style labels for each numbered section heading. */
 export const sectionCommands = {
-  stack: { index: "01", command: "npm ls --depth=0", title: "Tech stack" },
+  stack: { index: "01", command: "npm ls --depth=0", title: "Tech Stack" },
   projects: { index: "02", command: "ls ~/projects", title: "Projects" },
   experience: { index: "03", command: "git log --oneline", title: "Experience" },
-  skills: { index: "04", command: "ls ~/skills", title: "Tools & skills" },
+  skills: { index: "04", command: "ls ~/skills", title: "Skills" },
   certificates: { index: "05", command: "ls ~/certificates", title: "Certificates & awards" },
   interests: { index: "06", command: "cat interests.txt", title: "Interests" },
-  contact: { index: "07", command: "./contact.sh", title: "Contact" },
+  activity: { index: "07", command: "./activity.sh --live", title: "Live activity" },
+  contact: { index: "08", command: "./contact.sh", title: "Contact" },
 } as const;

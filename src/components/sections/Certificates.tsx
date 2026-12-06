@@ -11,6 +11,7 @@ export function Certificates() {
             id={`cert-${cert.id}`}
             tabIndex={-1}
             data-focus-target
+            data-reveal="up"
             aria-labelledby={`cert-${cert.id}-title`}
             className="flex scroll-mt-24 gap-4 rounded-card border border-line bg-surface p-5"
           >

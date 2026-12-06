@@ -6,7 +6,7 @@ export function Experience() {
     <Section id="experience">
       <ol className="relative ml-2 border-l border-line">
         {experience.map((entry) => (
-          <li key={entry.id} className="relative pb-10 pl-7 last:pb-0">
+          <li key={entry.id} data-reveal="left" className="relative pb-10 pl-7 last:pb-0">
             <span
               aria-hidden="true"
               className={`absolute top-1.5 -left-[7px] size-3.5 rounded-full border-2 border-bg ${

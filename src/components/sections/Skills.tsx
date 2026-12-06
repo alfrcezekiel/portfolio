@@ -6,16 +6,17 @@ import { cn } from "@/lib/utils";
 export function Skills() {
   return (
     <Section id="skills">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {skills.map((group) => (
           <article
             key={group.id}
             id={`skill-${group.id}`}
             tabIndex={-1}
             data-focus-target
+            data-reveal="up"
             aria-labelledby={`skill-${group.id}-title`}
             className={cn(
-              "scroll-mt-24 rounded-card border p-5",
+              "min-w-0 scroll-mt-24 rounded-card border p-4 sm:p-5",
               group.todo ? "border-dashed border-muted/50 bg-transparent" : "border-line bg-surface",
             )}
           >
@@ -29,10 +30,10 @@ export function Skills() {
                 coming soon
               </p>
             ) : (
-              <ul className="mt-3 flex flex-wrap gap-1.5">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <li key={item}>
-                    <Chip>{item}</Chip>
+                  <li key={item} className="max-w-full">
+                    <Chip className="max-sm:text-[11px]">{item}</Chip>
                   </li>
                 ))}
               </ul>
