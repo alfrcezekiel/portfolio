@@ -35,10 +35,11 @@ export interface PaletteGroup {
 
 const navSubs: Partial<Record<SectionId, string>> = {
   about: "Who I am",
+  activity: "GitHub, WakaTime and Strava, live",
   stack: "Languages, frameworks, databases",
   projects: "Things I've built",
-  experience: "Work and education",
-  skills: "Tools, AI, DevOps, soft skills",
+  experience: "Work history",
+  skills: "AI, web security, testing, soft skills",
   certificates: "Certificates & awards",
   interests: "What I'm into",
 };
@@ -49,7 +50,7 @@ const navTitle = (id: SectionId) =>
   navTitles[id] ?? (id in sectionCommands ? sectionCommands[id as keyof typeof sectionCommands].title : id);
 
 /** NAVIGATE covers every section except contact (that one has its own actions). */
-const navigateIds: SectionId[] = [...navLinks.map((l) => l.id).filter((id) => id !== "contact"), "interests"];
+const navigateIds: SectionId[] = navLinks.map((l) => l.id).filter((id) => id !== "contact");
 
 export function buildPaletteGroups({ isDark }: { isDark: boolean }): PaletteGroup[] {
   return [
@@ -70,7 +71,7 @@ export function buildPaletteGroups({ isDark }: { isDark: boolean }): PaletteGrou
         id: `project-${p.id}`,
         icon: "▸",
         label: p.title,
-        sub: p.meta,
+        sub: p.genre,
         hint: { text: "project" },
         run: { type: "jump", target: `project-${p.id}` },
       })),
@@ -113,7 +114,7 @@ export function buildPaletteGroups({ isDark }: { isDark: boolean }): PaletteGrou
         {
           id: "action-resume",
           icon: "↓",
-          label: "Download résumé",
+          label: "Download Resume",
           sub: "resume.pdf",
           hint: { text: "pdf" },
           run: { type: "action", action: "download-resume" },
@@ -121,7 +122,7 @@ export function buildPaletteGroups({ isDark }: { isDark: boolean }): PaletteGrou
         {
           id: "action-copy-email",
           icon: "@",
-          label: "Copy email",
+          label: "Copy Email",
           sub: contact.email,
           hint: { text: "copy" },
           run: { type: "action", action: "copy-email" },
@@ -129,7 +130,7 @@ export function buildPaletteGroups({ isDark }: { isDark: boolean }): PaletteGrou
         {
           id: "action-theme",
           icon: "◐",
-          label: "Toggle dark theme",
+          label: "Toggle Dark Theme",
           sub: isDark ? "Switch to light" : "Switch to dark",
           hint: { text: "theme" },
           run: { type: "action", action: "toggle-theme" },

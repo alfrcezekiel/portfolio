@@ -9,4 +9,5 @@ export const goShortcuts: Partial<Record<SectionId, string>> = {
   skills: "k",
   certificates: "c",
   interests: "i",
+  activity: "l",
 };

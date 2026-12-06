@@ -3,7 +3,7 @@ import { UiContext } from "@/context/ui";
 import { useTheme } from "@/context/theme";
 import { contact, site, type SectionId } from "@/data/portfolio";
 import type { PaletteRun } from "@/lib/palette-items";
-import { scrollToTarget } from "@/lib/scroll";
+import { scrollToTarget, scrollToTargetAfterDialog } from "@/lib/scroll";
 import { goShortcuts } from "@/lib/shortcuts";
 import { requestStackFilter } from "@/lib/stack-filter";
 import { CommandPalette } from "@/components/palette/CommandPalette";
@@ -87,17 +87,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
   const onJump = useCallback((run: Extract<PaletteRun, { type: "jump" }>) => {
     if (run.stackFilter) requestStackFilter(run.stackFilter);
-    // The dialog locks body scroll (data-scroll-locked). Releasing that lock in the
-    // middle of a smooth scroll cancels it, so wait until it is gone (max ~0.5s).
-    const started = performance.now();
-    const go = () => {
-      if (document.body.hasAttribute("data-scroll-locked") && performance.now() - started < 500) {
-        requestAnimationFrame(go);
-        return;
-      }
-      scrollToTarget(run.target);
-    };
-    requestAnimationFrame(go);
+    scrollToTargetAfterDialog(run.target);
   }, []);
 
   const onAction = useCallback(
