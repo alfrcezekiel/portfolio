@@ -3,10 +3,10 @@
  * mirrors the GitHub one. Read from WakaTime's public share link ("Coding
  * Activity", JSON, Last Year). No API key involved.
  */
-import { liveConfig } from "../src/data/live";
-import type { WakaTimeActivity } from "../src/lib/activity-types";
-import { streaks, toWeeks } from "./_lib/heat";
-import { fail, json } from "./_lib/respond";
+import { liveConfig } from "../src/data/live.js";
+import type { WakaTimeActivity } from "../src/lib/activity-types.js";
+import { streaks, toWeeks } from "./_lib/heat.js";
+import { fail, json } from "./_lib/respond.js";
 
 /**
  * WakaTime's share JSON comes in two shapes: the year format

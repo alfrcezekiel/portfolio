@@ -13,8 +13,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import path from "node:path";
 import FitParser from "fit-file-parser";
-import { liveConfig } from "../src/data/live";
-import type { RunRecord, RunShape, RunsFile } from "../src/lib/activity-types";
+import { liveConfig } from "../src/data/live.js";
+import type { RunRecord, RunShape, RunsFile } from "../src/lib/activity-types.js";
 import {
   EFFORTS,
   bestEffort,
@@ -28,7 +28,7 @@ import {
   trackLength,
   trimEnds,
   type TrackPoint,
-} from "./lib/routes";
+} from "./lib/routes.js";
 
 const OUT = path.resolve(import.meta.dirname, "../public/data/runs.json");
 

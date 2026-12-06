@@ -1,4 +1,4 @@
-import type { ApiError } from "../../src/lib/activity-types";
+import type { ApiError } from "../../src/lib/activity-types.js";
 
 /**
  * Cached at Vercel's edge for 10 minutes (a stale copy is served for up to an

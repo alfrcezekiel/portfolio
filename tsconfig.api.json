@@ -4,9 +4,9 @@
     "target": "ES2022",
     "lib": ["ES2022"],
     "types": ["node"],
-    "module": "ESNext",
+    "module": "NodeNext",
     "skipLibCheck": true,
-    "moduleResolution": "bundler",
+    "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
@@ -16,5 +16,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
+  // NodeNext = Node's own ESM rules, which Vercel runs: relative imports must end in ".js",
+  // so a missing extension fails `npm run typecheck` instead of crashing in production.
   "include": ["api", "scripts", "src/data/live.ts", "src/lib/activity-types.ts"]
 }

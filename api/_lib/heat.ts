@@ -1,4 +1,4 @@
-import type { HeatDay } from "../../src/lib/activity-types";
+import type { HeatDay } from "../../src/lib/activity-types.js";
 
 const DAY = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);

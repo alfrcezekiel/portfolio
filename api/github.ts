@@ -3,10 +3,10 @@
  * Needs GITHUB_TOKEN (a read-only token) in the environment; the token never
  * reaches the browser.
  */
-import { liveConfig } from "../src/data/live";
-import type { ContributionDay, GitHubActivity } from "../src/lib/activity-types";
-import { streaks } from "./_lib/heat";
-import { fail, json } from "./_lib/respond";
+import { liveConfig } from "../src/data/live.js";
+import type { ContributionDay, GitHubActivity } from "../src/lib/activity-types.js";
+import { streaks } from "./_lib/heat.js";
+import { fail, json } from "./_lib/respond.js";
 
 const QUERY = `query($login: String!) {
   user(login: $login) {
