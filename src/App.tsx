@@ -13,6 +13,7 @@ import { Experience } from "@/components/sections/Experience";
 import { Skills } from "@/components/sections/Skills";
 import { Certificates } from "@/components/sections/Certificates";
 import { Interests } from "@/components/sections/Interests";
+import { MusicTaste } from "@/components/sections/MusicTaste";
 import { Contact } from "@/components/sections/Contact";
 
 const sectionIds = navLinks.map((link) => link.id);
@@ -41,6 +42,7 @@ export default function App() {
           <Certificates />
           <Interests />
           <Activity />
+          <MusicTaste />
           <Contact />
         </main>
         <Footer />

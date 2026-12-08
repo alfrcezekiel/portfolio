@@ -36,6 +36,7 @@ export interface PaletteGroup {
 const navSubs: Partial<Record<SectionId, string>> = {
   about: "Who I am",
   activity: "GitHub, WakaTime and Strava, live",
+  music: "Recent plays, top tracks and artists",
   stack: "Languages, frameworks, databases",
   projects: "Things I've built",
   experience: "Work history",

@@ -66,6 +66,7 @@ export type SectionId =
   | "certificates"
   | "interests"
   | "activity"
+  | "music"
   | "contact";
 
 export interface NavLink {
@@ -201,6 +202,7 @@ export const navLinks: NavLink[] = [
   { id: "certificates", label: "certificates" },
   { id: "interests", label: "interests" },
   { id: "activity", label: "activity" },
+  { id: "music", label: "music" },
   { id: "contact", label: "contact" },
 ];
 
@@ -507,5 +509,6 @@ export const sectionCommands = {
   certificates: { index: "05", command: "ls ~/certificates", title: "Certificates & awards" },
   interests: { index: "06", command: "cat interests.txt", title: "Interests" },
   activity: { index: "07", command: "./activity.sh --live", title: "Live activity" },
-  contact: { index: "08", command: "./contact.sh", title: "Contact" },
+  music: { index: "08", command: "spotify --me", title: "Music Taste" },
+  contact: { index: "09", command: "./contact.sh", title: "Contact" },
 } as const;
