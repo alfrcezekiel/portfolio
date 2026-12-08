@@ -70,6 +70,6 @@ export interface RunsFile {
 }
 
 export interface ApiError {
-  error: "not_configured" | "upstream" | "bad_response";
+  error: "not_configured" | "upstream" | "bad_response" | "not_found" | "method_not_allowed";
   message: string;
 }
