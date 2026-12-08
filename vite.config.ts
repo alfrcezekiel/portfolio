@@ -13,7 +13,9 @@ function vercelApiInDev(): Plugin {
     name: 'vercel-api-in-dev',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const match = req.url?.match(/^\/api\/([a-z0-9-]+)(?:\?.*)?$/)
+        // One or more path segments (`/api/github`, `/api/music/recent`), as Vercel maps nested files.
+        // Segments can't start with `_` or contain dots, so `api/_lib` and `..` are never served.
+        const match = req.url?.match(/^\/api\/((?:[a-z0-9-]+\/)*[a-z0-9-]+)(?:\?.*)?$/)
         if (!match || req.method !== 'GET') return next()
         if (!existsSync(path.join(server.config.root, 'api', `${match[1]}.ts`))) return next()
         try {

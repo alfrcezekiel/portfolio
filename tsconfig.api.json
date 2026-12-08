@@ -18,5 +18,5 @@
   },
   // NodeNext = Node's own ESM rules, which Vercel runs: relative imports must end in ".js",
   // so a missing extension fails `npm run typecheck` instead of crashing in production.
-  "include": ["api", "scripts", "src/data/live.ts", "src/lib/activity-types.ts"]
+  "include": ["api", "scripts", "src/data/live.ts", "src/lib/activity-types.ts", "src/lib/music-types.ts"]
 }
