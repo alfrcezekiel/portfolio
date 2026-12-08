@@ -256,6 +256,18 @@
   animation: stage-bob 5s ease-in-out infinite;
 }
 
+/* ------------------------------------------------------ theme reveal */
+/* lib/theme-transition.ts animates the new theme in a circle (clip-path) over a still snapshot of
+   the old one. Here: no default cross-fade, and the new snapshot on top. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+
 /* ---------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

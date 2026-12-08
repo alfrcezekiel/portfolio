@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { ThemeContext, type Theme } from "@/context/theme";
+import { applyThemeToDocument } from "@/lib/theme-dom";
 
 const STORAGE_KEY = "portfolio-theme";
 const query = "(prefers-color-scheme: dark)";
@@ -27,10 +28,7 @@ export function ThemeProvider({ children, defaultTheme = "light" }: { children: 
 
   const isDark = theme === "dark" || (theme === "system" && systemDark);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#0c0a09" : "#fafaf9");
-  }, [isDark]);
+  useLayoutEffect(() => applyThemeToDocument(isDark), [isDark]);
 
   const setTheme = useCallback((next: Theme) => {
     try {

@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Command, useCommandState } from "cmdk";
 import { useTheme } from "@/context/theme";
 import { buildPaletteGroups, paletteFilter, type PaletteItem, type PaletteRun } from "@/lib/palette-items";
+import type { RevealOrigin } from "@/lib/theme-transition";
 import { Kbd } from "@/components/ui/Kbd";
 
 interface CommandPaletteProps {
@@ -10,8 +11,11 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   /** Element that gets focus back when the palette closes without a jump. */
   returnFocus: RefObject<HTMLElement | null>;
-  /** Runs the action items (download, copy, theme). */
-  onAction: (run: Extract<PaletteRun, { type: "action" }>) => void;
+  /**
+   * Runs the action items (download, copy, theme). `origin`, in viewport pixels, is where an
+   * animated action starts (the theme reveal grows from the bottom-left corner).
+   */
+  onAction: (run: Extract<PaletteRun, { type: "action" }>, origin?: RevealOrigin) => Promise<void> | void;
   /** Jumps to an in-page target after the palette has closed. */
   onJump: (run: Extract<PaletteRun, { type: "jump" }>) => void;
 }
@@ -55,11 +59,19 @@ export function CommandPalette({ open, onOpenChange, returnFocus, onAction, onJu
   const { isDark } = useTheme();
   const [search, setSearch] = useState("");
   const pendingJump = useRef<Extract<PaletteRun, { type: "jump" }> | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const groups = useMemo(() => buildPaletteGroups({ isDark }), [isDark]);
 
   const select = (item: PaletteItem) => {
     if (item.run.type === "jump") {
       pendingJump.current = item.run;
+    } else if (item.run.action === "toggle-theme") {
+      // The new theme grows from the bottom-left corner of the page, and the palette stays open so
+      // the theme can be toggled again straight away.
+      void onAction(item.run, { x: 0, y: window.innerHeight });
+      // A click leaves focus on the list; put it back in the search box for the next command.
+      inputRef.current?.focus({ preventScroll: true });
+      return;
     } else {
       onAction(item.run);
     }
@@ -92,6 +104,7 @@ export function CommandPalette({ open, onOpenChange, returnFocus, onAction, onJu
                 ❯
               </span>
               <Command.Input
+                ref={inputRef}
                 value={search}
                 onValueChange={setSearch}
                 placeholder="Type a command or search…"
@@ -125,7 +138,7 @@ export function CommandPalette({ open, onOpenChange, returnFocus, onAction, onJu
                       onSelect={() => select(item)}
                       className="palette-item flex min-h-12 cursor-pointer items-center gap-3 px-4 py-1.5"
                     >
-                      <span aria-hidden="true" className="w-5 shrink-0 text-center font-mono text-accent">
+                      <span aria-hidden="true" data-palette-icon className="w-5 shrink-0 text-center font-mono text-accent">
                         {item.icon}
                       </span>
                       <span className="min-w-0 flex-1">
