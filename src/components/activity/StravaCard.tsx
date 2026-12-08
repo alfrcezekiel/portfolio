@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { liveConfig } from "@/data/live";
 import type { ApiState } from "@/hooks/useApi";
 import type { RunRecord, RunShape, RunsFile } from "@/lib/activity-types";
 import { ActivityCard, ActivityNote } from "@/components/activity/ActivityCard";
 import { since } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { useGridColumns } from "@/hooks/useGridColumns";
 
-const PER_PAGE = 16;
+/** Route tiles show three full rows per page, whatever the column count. */
+const ROWS = 3;
+/** Must match the grid classes on the route list: 2 → sm 3 → md 4 columns. */
+const COLUMN_STEPS = [
+  [640, 3],
+  [768, 4],
+] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function formatDistance(meters: number, units: "mi" | "km"): string {
@@ -76,42 +83,90 @@ function RunTile({ run, units }: { run: RunShape; units: "mi" | "km" }) {
   );
 }
 
+/** Page numbers to show: all when few, otherwise first, last and the pages around the current one. */
+function pageItems(page: number, pages: number): (number | "gap")[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i);
+  const keep = new Set([0, pages - 1, page - 1, page, page + 1].filter((p) => p >= 0 && p < pages));
+  const sorted = [...keep].sort((a, b) => a - b);
+  return sorted.flatMap((p, i) => (i > 0 && p - sorted[i - 1] > 1 ? (["gap", p] as const) : [p]));
+}
+
+function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
+  const edge = "inline-flex min-h-11 items-center gap-1 rounded-btn px-3 font-mono text-sm transition-colors";
+  const atStart = page === 0;
+  const atEnd = page === pages - 1;
+  return (
+    <nav aria-label="Route pages" className="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        onClick={() => !atStart && onPage(page - 1)}
+        aria-disabled={atStart}
+        className={cn(edge, atStart ? "cursor-default text-muted opacity-50" : "text-accent hover:bg-accent-tint")}
+      >
+        <span aria-hidden="true">←</span> Previous
+      </button>
+      <ol className="flex flex-wrap items-center justify-center gap-1">
+        {pageItems(page, pages).map((p, i) =>
+          p === "gap" ? (
+            <li key={`gap-${i}`} aria-hidden="true" className="px-1 font-mono text-sm text-muted">
+              …
+            </li>
+          ) : (
+            <li key={p}>
+              <button
+                type="button"
+                onClick={() => onPage(p)}
+                aria-current={p === page ? "page" : undefined}
+                aria-label={`Page ${p + 1} of ${pages}`}
+                className={cn(
+                  "inline-flex size-11 items-center justify-center rounded-btn font-mono text-sm transition-colors",
+                  p === page ? "bg-accent text-accent-fg" : "text-fg hover:bg-accent-tint",
+                )}
+              >
+                {p + 1}
+              </button>
+            </li>
+          ),
+        )}
+      </ol>
+      <button
+        type="button"
+        onClick={() => !atEnd && onPage(page + 1)}
+        aria-disabled={atEnd}
+        className={cn(edge, atEnd ? "cursor-default text-muted opacity-50" : "text-accent hover:bg-accent-tint")}
+      >
+        Next <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  );
+}
+
 function RunGrid({ runs, units }: { runs: RunShape[]; units: "mi" | "km" }) {
+  const columns = useGridColumns(2, COLUMN_STEPS);
+  const perPage = columns * ROWS;
+  const pages = Math.max(1, Math.ceil(runs.length / perPage));
   const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(runs.length / PER_PAGE));
-  const shown = runs.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
-  const pager = "inline-flex min-h-11 items-center gap-1 rounded-btn px-2 font-mono text-sm transition-colors";
+  // A resize changes the page size: stay on a page that exists.
+  useEffect(() => {
+    if (page > pages - 1) setPage(pages - 1);
+  }, [page, pages]);
+  const current = Math.min(page, pages - 1);
+  const shown = runs.slice(current * perPage, (current + 1) * perPage);
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4" aria-label={`Runs, page ${page + 1} of ${pages}`}>
+      <ul
+        className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4"
+        aria-label={`Runs, page ${current + 1} of ${pages}`}
+      >
         {shown.map((run, i) => (
-          <RunTile key={`${run.date}-${page * PER_PAGE + i}`} run={run} units={units} />
+          <RunTile key={`${run.date}-${current * perPage + i}`} run={run} units={units} />
         ))}
       </ul>
-      {pages > 1 && (
-        <nav aria-label="Run pages" className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => page > 0 && setPage(page - 1)}
-            aria-disabled={page === 0}
-            className={cn(pager, page === 0 ? "cursor-default text-muted opacity-60" : "text-accent hover:text-accent-hover")}
-          >
-            <span aria-hidden="true">←</span> Newer
-          </button>
-          <span className="font-mono text-sm text-muted" aria-live="polite">
-            {page + 1} / {pages}
-          </span>
-          <button
-            type="button"
-            onClick={() => page < pages - 1 && setPage(page + 1)}
-            aria-disabled={page === pages - 1}
-            className={cn(pager, page === pages - 1 ? "cursor-default text-muted opacity-60" : "text-accent hover:text-accent-hover")}
-          >
-            Older <span aria-hidden="true">→</span>
-          </button>
-        </nav>
-      )}
+      <Pager page={current} pages={pages} onPage={setPage} />
+      <p className="sr-only" aria-live="polite">
+        Page {current + 1} of {pages}
+      </p>
     </div>
   );
 }
