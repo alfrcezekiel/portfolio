@@ -96,7 +96,7 @@ there is nothing to run by hand.
 
 ### Cloudflare Workers
 
-`wrangler.jsonc` describes the Worker: its name (`"name": "portfolio"`, which is what the dashboard shows),
+`wrangler.jsonc` describes the Worker: its name (`"name": "aelfricezekielamor"`, which must match the Worker's name in the dashboard),
 the static files in `dist/`, and `worker/index.ts`, which answers `/api/*` with the same handlers Vercel runs.
 
 1. Cloudflare dashboard → Workers & Pages → Create → **Import a repository** → pick this repository.
@@ -109,8 +109,21 @@ the static files in `dist/`, and `worker/index.ts`, which answers `/api/*` with 
    npx wrangler secret put GITHUB_TOKEN
    ```
 
-4. Push to `main`. The site appears at `https://portfolio.<your-subdomain>.workers.dev`.
-   To rename the Worker, change `"name"` in `wrangler.jsonc` and push (or rename it in its Settings).
+4. Push to `main`. The site appears at `https://aelfricezekielamor.<your-subdomain>.workers.dev`.
+   To rename the Worker, change `"name"` in `wrangler.jsonc` **and** rename it in the dashboard
+   (Worker → Settings → General → Name) so the two match; the old `workers.dev` address stops working.
+   A Worker can't use `*.pages.dev`; that domain belongs to Cloudflare Pages projects.
+
+**Pull requests** build a *Preview* (Settings → Build → Preview command, default `npx wrangler preview`),
+which is why `wrangler.jsonc` has a `"previews": {}` block. Each branch gets its own URL,
+`<branch>-aelfricezekielamor.<your-subdomain>.workers.dev`. Previews don't get production secrets, so set
+the token once for all new Previews:
+
+```bash
+npx wrangler preview base-config secret put GITHUB_TOKEN
+```
+
+Without it a Preview still works, but its GitHub card shows "unavailable".
 
 After the first deploy, open `/api/github` twice in the browser's network tab: the second answer should
 carry `x-edge-cache: HIT`. If it stays `MISS` on `workers.dev`, add a custom domain (Worker → Settings →

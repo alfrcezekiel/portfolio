@@ -11,7 +11,7 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
 
 ## Scope
 - In:
-  - `wrangler.jsonc` at the root: Worker name `portfolio`, static assets from `dist/`, SPA fallback.
+  - `wrangler.jsonc` at the root: Worker name `aelfricezekielamor`, static assets from `dist/`, SPA fallback, empty `previews` block for PR builds.
   - `worker/index.ts`: a small Worker that sends `GET /api/github` and `GET /api/wakatime` to the
     **existing** `GET()` handlers in `api/`, and everything else to the static assets.
   - Edge caching on Cloudflare that matches Vercel's (10 min fresh), using the Workers Cache API.
@@ -20,7 +20,7 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
   - Docs: a "Deploy" section in `README.md` and a Cloudflare note in `.env.example`.
 - Out:
   - Any change to the Vercel setup, the `api/` handler logic, or the site's UI.
-  - A custom domain on Cloudflare (it runs at `portfolio.<account>.workers.dev` until one is added).
+  - A custom domain on Cloudflare (it runs at `aelfricezekielamor.<account>.workers.dev` until one is added).
   - Legacy Cloudflare Pages projects (Workers with static assets is Cloudflare's current path).
 
 ## Design
@@ -30,7 +30,7 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
   ```jsonc
   {
     "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "portfolio",
+    "name": "aelfricezekielamor",
     "main": "worker/index.ts",
     "compatibility_date": "2026-12-01",
     "compatibility_flags": ["nodejs_compat"],
@@ -40,7 +40,8 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
       "not_found_handling": "single-page-application",
       "run_worker_first": ["/api/*"]
     },
-    "observability": { "enabled": true }
+    "observability": { "enabled": true },
+    "previews": {}
   }
   ```
   Static files never wake the Worker; only `/api/*` does.
@@ -68,7 +69,8 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
 No UI change. Nothing to add.
 
 ## Acceptance criteria
-- [ ] Pushing `main` produces a Cloudflare deployment named `portfolio`, and Vercel still deploys as before.
+- [ ] Pushing `main` produces a Cloudflare deployment named `aelfricezekielamor`, and Vercel still deploys as before.
+- [ ] A pull-request branch builds a Cloudflare Preview without errors.
 - [ ] On the Cloudflare URL: the site loads, a deep link (e.g. `/does-not-exist`) serves `index.html`,
       and `/api/github` and `/api/wakatime` return the same JSON shape as on Vercel.
 - [ ] A second `/api/github` request within 10 minutes is a cache hit (no GitHub call).
@@ -86,7 +88,14 @@ No UI change. Nothing to add.
   so Vercel cannot regress.
 - **Cache API in the Worker:** Cloudflare does not cache Worker responses on `s-maxage` by itself; without
   this every visit would call GitHub.
-- **Worker name `portfolio`:** matches `package.json`. Easy to change later in `wrangler.jsonc`.
+- **Worker name `aelfricezekielamor`:** the owner's choice, matching the Vercel address. A Worker can't be served on
+  `*.pages.dev` (Pages only), so the address is `aelfricezekielamor.<account>.workers.dev`.
+- **Empty `previews` block:** Workers Builds runs `npx wrangler preview` for non-production branches, and that
+  command requires the block. Previews get `GITHUB_TOKEN` from the Previews Base secret, not from production.
 
 ## Open questions
 - None blocking. A custom domain for the Cloudflare copy can be a later spec.
+
+## Changelog
+- 2026-12-08: Worker renamed `portfolio` → `aelfricezekielamor`; added `"previews": {}` after the first PR build
+  failed with "missing a `previews` block".
