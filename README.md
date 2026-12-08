@@ -82,6 +82,31 @@ Records are worked out from each run's GPS timestamps, so they can differ slight
 best efforts. The links open the activity on Strava, which shows whatever Strava shows publicly:
 turn on Strava's map privacy (Settings → Privacy Controls → Map Visibility) to hide your start and end there too.
 
+## Music Taste (section 08)
+
+Recently played, top tracks and top artists from Spotify (spec 004), fetched live by `/api/music/recent` and
+`/api/music/top?type=tracks|artists&range=short_term|medium_term|long_term`. All Spotify code is in
+`api/_lib/spotify.ts`; nothing from Spotify is stored anywhere (the CDN keeps a copy for 60 s / 1 h).
+
+It needs three server-only variables (never `VITE_`): `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`,
+`SPOTIFY_REFRESH_TOKEN`. Put them in `.env.local` for `npm run dev` and in `.dev.vars` for `npm run cf:dev`
+(once `.dev.vars` exists, wrangler reads only it, so `GITHUB_TOKEN` goes there too).
+
+**Reading the logs** (Vercel → Logs, Cloudflare → Worker → Logs). Each failure writes one `[music]` line; the
+browser only ever gets `{"error":"music_unavailable"}`.
+
+| Log line | Meaning | Fix |
+|---|---|---|
+| `not configured: SPOTIFY_… missing` | variable not set on this platform | add it, redeploy (Vercel) |
+| `token 400 invalid_grant: …` | refresh token expired or revoked | re-authorise, replace `SPOTIFY_REFRESH_TOKEN` everywhere |
+| `token 40x invalid_client: …` | client id/secret wrong, or the app was deleted | check both values in the Spotify dashboard |
+| `api 403: possible Premium lapse …` | the token works but Spotify refuses the data: Development Mode needs the owner's Premium, or the account left the app's user list | renew Premium / re-add the account |
+| `api 401 after refresh: …` | a fresh access token was refused too | re-authorise |
+| `token\|api 429: rate limited, retry-after Ns` | too many calls | wait; the CDN cache normally prevents this |
+| `api 5xx: Spotify server error`, `timeout after 5000ms (…)`, `fetch failed (…)` | Spotify down or slow | nothing; it recovers by itself |
+
+In short: a failure at the **token** step is a credentials problem; a **403 after a working token** is Premium.
+
 ## Deploy
 
 The same `main` branch deploys to two places. Each platform builds the repo itself on every push;
@@ -91,7 +116,9 @@ there is nothing to run by hand.
 
 1. Vercel → Add New → Project → import this repository. The Vite preset is detected; keep the defaults
    (build `npm run build`, output `dist`). The functions in `api/` are picked up automatically.
-2. Project → Settings → Environment Variables: add `GITHUB_TOKEN` for Production (and Preview if wanted).
+2. Project → Settings → Environment Variables: add `GITHUB_TOKEN`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`
+   and `SPOTIFY_REFRESH_TOKEN` for Production (and Preview if wanted). A changed variable takes effect on the
+   next deployment.
 3. Push to `main`.
 
 ### Cloudflare Workers
@@ -109,6 +136,8 @@ the static files in `dist/`, and `worker/index.ts`, which answers `/api/*` with 
    npx wrangler secret put GITHUB_TOKEN
    ```
 
+   Do the same for `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN`.
+
 4. Push to `main`. The site appears at `https://aelfricezekielamor.<your-subdomain>.workers.dev`.
    To rename the Worker, change `"name"` in `wrangler.jsonc` **and** rename it in the dashboard
    (Worker → Settings → General → Name) so the two match; the old `workers.dev` address stops working.
@@ -123,14 +152,16 @@ the token once for all new Previews:
 npx wrangler preview base-config secret put GITHUB_TOKEN
 ```
 
-Without it a Preview still works, but its GitHub card shows "unavailable".
+and the same for the three `SPOTIFY_*` secrets. Without them a Preview still works, but its GitHub card shows
+"unavailable" and the Music Taste cards show "music service offline".
 
 After the first deploy, open `/api/github` twice in the browser's network tab: the second answer should
-carry `x-edge-cache: HIT`. If it stays `MISS` on `workers.dev`, add a custom domain (Worker → Settings →
+carry `x-edge-cache: HIT` (the music endpoints too: `/api/music/recent` for 60 s, `/api/music/top?…` for 1 h). If it stays `MISS` on `workers.dev`, add a custom domain (Worker → Settings →
 Domains & Routes); Cloudflare's cache is only promised on custom domains.
 
 **Locally:** `npm run cf:dev` builds the site and runs the Worker on <http://localhost:8787>, reading
-`GITHUB_TOKEN` from `.env.local` (or from a `.dev.vars` file if you make one; both are git-ignored).
+`GITHUB_TOKEN` and the `SPOTIFY_*` variables from `.dev.vars` if it exists, otherwise from `.env.local` (both
+are git-ignored).
 After editing `wrangler.jsonc`, run `npm run cf:types` to refresh `worker-configuration.d.ts`.
 
 ## Placeholders

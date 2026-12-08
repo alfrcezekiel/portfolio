@@ -97,3 +97,82 @@ Callers updated: none (`onAction` signature unchanged). Follow-ups: none. Not ch
 Callers updated: none (the name isn't used in code). Follow-ups: owner sets the Previews Base `GITHUB_TOKEN`
 secret. Not checked: a Cloudflare-hosted PR build (needs a push). Note: the local `wrangler preview` check ran
 logged in, so it updated the real `feat/cloudflare-workers` Preview. `/code-audit`: clean (3 files).
+
+## 2026-12-08 · Dev API plugin serves nested routes (ticket 004-2)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | function | `vite.config.ts` (`vercelApiInDev`) | matched one segment only: `/api/<name>` → `api/<name>.ts` | matches one or more segments: `/api/music/recent` → `api/music/recent.ts`, like Vercel's nested file routes; segments still can't start with `_` or contain dots | spec 004's `/api/music/*` endpoints must run under `npm run dev` | No for existing routes (dev only) | dev server: `/api/github`, `/api/wakatime` 200 as before; `/api/music/recent` and `/api/music/top?type=tracks&range=short_term` reach the handlers (503 `music_unavailable`, no local Spotify vars); bad query → 400; `/api/music/nope` and `/api/music/_lib` fall through to the SPA |
+
+Callers updated: none (only `npm run dev` uses it). Follow-ups: none. Note: Vite itself serves `/api/_lib/*.ts`
+source in dev (it did before this change too); no secrets are in those files and production doesn't serve them.
+`/code-audit`: clean (19 files).
+
+## 2026-12-08 · Worker: music routes, query-aware cache key, TTL from s-maxage (ticket 004-3)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | function | `worker/index.ts` (`ROUTES`) | path → `() => Promise<Response>`; handlers got no request | path → `{ handler(request), keyParams? }`; adds `/api/music/recent` and `/api/music/top` | `top` reads `type`/`range` from the request | Yes — two new endpoints on Cloudflare | `npm run cf:dev` with real Spotify: recent 200 (20 items), top tracks/artists 200; `albums` → 400; `/api/music/nope` → 404; POST → 405; `/` 200 |
+| 2 | function | `worker/index.ts` (new `cacheUrl`) | one cache entry per path, query ignored | path + only the route's `keyParams` (`type`, `range`, fixed order) | different ranges must not share an entry; `utm` must not split it | Yes for `/api/music/top`; github/wakatime unchanged (no keyParams) | `short_term` MISS → `&utm=x` HIT → reordered params HIT → `long_term` MISS |
+| 3 | function | `worker/index.ts` (new `edgeTtl`) | fixed `EDGE_TTL = 600` | the handler's `s-maxage` (60 recent, 3600 top, 600 github/wakatime), fallback 600 | each endpoint keeps its own lifetime, like Vercel | Yes for music only | `/api/github` MISS → HIT as before; `recent` expired ~60 s after it was stored while `top` stayed HIT; errors (400) never cached |
+
+Callers updated: none (the Worker is the entry point). Follow-ups: the Cache API does nothing on `*.workers.dev`,
+so production edge caching on Cloudflare waits for a custom domain (spec 004, accepted). `/code-audit`: clean (21 files).
+
+## 2026-12-08 · Hero prompt bar runs commands (ticket 004-6)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | component | `src/components/HeroTerminal.tsx` | prompt bar was a button that opened the palette ("Type a command…" / "Tap to search…") | a `<form>` + `<input aria-label="Terminal command">` running `help`, `recent`, `top-tracks`, `top-artists`, `privacy`, `clear`; last 3 commands kept; Escape clears; unknown text prints `command not found: …` and opens the palette prefilled; the `Ctrl K`/`⌘K` hint is now its own button (from `sm`); a `role="status"` sr-only line announces results | spec 004 | Yes — the bar is now typed into instead of opening the palette on click/tap | desktop 1280 + phone 375, dark; help, top-tracks 6m, top-artists all, `--range 1y` (no request), privacy, Escape, clear, unknown → palette with "projects", Esc → focus back in the input; forced 503 → offline line, rest of page fine; no console errors |
+| 2 | function | `src/context/ui.ts`, `src/context/ui-provider.tsx` (`openPalette`) | `openPalette(trigger?)` | `openPalette(trigger?, query?)`; any other open resets the query to "" | prefill the palette with an unknown command | No for existing callers (`NavParts`, header button, ⌘K) | Ctrl K after a prefilled open → empty search |
+| 3 | component | `src/components/palette/CommandPalette.tsx` | search reset to "" on open | reset to the new `initialSearch` prop (default "") | as #2 | No unless a query is passed | as #2 |
+| 4 | spec | `docs/specs/004-spotify-terminal-commands.md` | output area `role="log"` `aria-live` | separate sr-only `role="status"` line with short summaries | a live log would read all 20 card rows aloud | Yes — announcements are shorter | Changelog entry |
+
+Callers updated: none needed (`openPalette`'s new argument is optional). Not checked: a real screen reader;
+Safari/Firefox. `/code-audit`: clean (30 files).
+
+## 2026-12-08 · Spotify moves to a Music Taste section; hero bar opens the palette again (tickets 004-9, 004-10)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | spec | `docs/specs/004-spotify-terminal-commands.md` | Spotify via typed hero commands | **Music Taste** section; hero bar unchanged; 004-7 out of scope; Changelog entry | owner wants a section with headed lists and the old hero click back | Yes | read through |
+| 2 | component | `src/components/HeroTerminal.tsx` | input running commands; `Ctrl K` as its own button | restored to the pre-004 file (one button that opens the palette) | owner: clicking "Type a command…" must open the palette | Yes — click/tap opens the palette again | `git diff` empty; click → palette open, search empty |
+| 3 | function | `src/context/ui.ts`, `ui-provider.tsx`, `CommandPalette.tsx` | `openPalette(trigger?, query?)`, `initialSearch` | restored (`openPalette(trigger?)`) | only the hero input used the prefill | No | `git diff` empty; Ctrl K still opens an empty palette |
+| 4 | component | `src/components/terminal/TerminalOutput.tsx`, `src/lib/terminal-commands.ts` | command output and parser | deleted | no typed commands any more | Yes — no `help`/`recent`/… in the hero | no imports left; build passes |
+| 5 | data | `src/data/music.ts` | help lines, usage / not-found copy, input placeholders | removed; added `musicRangeOptions`, `musicPreviewCount = 5`, show all / fewer, switch label, `musicEndpoint()`; privacy text no longer says "when you run a command" | section copy | — | build |
+| 6 | data | `src/data/portfolio.ts`, `src/lib/shortcuts.ts`, `src/lib/palette-items.ts` | 8 sections, Contact `08` | `music` section: nav `music` after `activity`, `08 · $ spotify --me` / Music Taste, Contact `09`, `g m`, Navigate sub "Recent plays, top tracks and artists" | new section | Yes — new nav entry and palette item | side nav shows `08 music` / `09 contact`; palette "music" → Music Taste with `g m` hint; `g m` lands at 80 px when nothing above is still loading |
+| 7 | component | `src/components/terminal/SpotifyCard.tsx` → `src/components/music/SpotifyCard.tsx` | `items` prop, up to 20 rows, `my-2` | `state` prop (loading / offline / ready), 5 rows + "Show all 20" / "Show fewer" (`aria-expanded`, 44 px), heading id for `aria-labelledby`, footer pinned to the bottom | section layout | Yes | expand → 20 rows, focus stays on the button |
+| 8 | component | new `src/components/sections/MusicTaste.tsx`, `src/App.tsx` | — | range switch (`aria-pressed`, 44 px) + Recently played / Top tracks / Top artists cards, each fetched on its own when the section is near, keyed by URL; privacy line | owner's design | Yes — new section between Activity and Contact | 1440: 3 columns; 768: 2 + 1; 375 dark: stacked, switch full width, no sideways scroll; "6 months" refetches only the two top lists (`medium_term`); forced 503 on top → offline line in those two cards, Recently played fine |
+
+Callers updated: `App.tsx` (mounts the section); the card's old `items` prop had no other caller. Follow-ups: jumps
+to Music Taste and Contact land low while Live activity is still loading (it grows ~985 px after the jump);
+this predates spec 004 (Contact did it before) — reserve Activity's height or re-aim the scroll after load.
+Not checked: real screen reader; Safari/Firefox; light theme at phone width (desktop light checked).
+`/code-audit`: clean (31 files).
+
+## 2026-12-08 · Jumps stay on target while sections above finish loading
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | function | `src/lib/scroll.ts` (`scrollToTarget`, new `scrollToElement`, `followTarget`) | one Lenis `scrollTo` to the target's position at the moment of the jump | same scroll, then for up to 6 s a `ResizeObserver` on `<body>` re-aims (0.6 s) whenever the target's page position or the page height changes; `lenis.resize()` before each scroll so a stale height can't clamp it; any wheel / touch / pointer / key from the visitor stops it | Live activity loads its cards once passed and grows ~985 px, so jumps to Music Taste and Contact landed far too low (pre-existing for Contact) | Yes — jumps land on the target; the visitor's own scrolling still wins | fresh page, pane visible: `g m` → Music Taste top 1065 px before, **81 px** after (target 80); Contact (last section) 742 px before → page scrolled to its maximum (434 px is the highest it can sit); `g m` then wheel up after 1.3 s → page stays where scrolled, no snap back |
+
+Callers updated: none (`scrollToTarget` / `scrollToTargetAfterDialog` signatures unchanged; side nav, header drawer,
+palette, `g x` shortcuts and `JumpLink` all get the fix). Follow-ups: none. Not checked: the reduced-motion path
+(native `scrollIntoView`, same follow logic) and Safari/Firefox. `/code-audit`: clean.
+
+## 2026-12-09 · Spotify link text back to uppercase
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | data | `src/data/music.ts` (`musicCopy.listen`) | "Listen on Spotify" (owner's edit, 2026-12-08) | "LISTEN ON SPOTIFY", with a comment saying to keep it uppercase | spec 004 / Spotify display rules; owner chose to restore it | Yes — the link at the end of each card reads LISTEN ON SPOTIFY | lint · typecheck · build; `dist` bundle contains the uppercase text; not checked in the browser (text-only change) |
+
+Callers updated: none (`SpotifyCard` reads `musicCopy.listen`). Follow-ups: the 15-item cap vs. the spec's 20. `/code-audit`: clean.
+
+## 2026-12-09 · Spec 004: lists hold 15 items
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | spec | `docs/specs/004-spotify-terminal-commands.md` | `limit=20`, "≤ 20", "Show all 20" | `limit=15`, "≤ 15", "Show all 15"; card acceptance item ticked; Changelog entry | owner set `MAX_ITEMS = 15` in `api/_lib/spotify.ts` and chose to keep it | No (the code already did this) | endpoints returned 15 items on `npm run dev` and `cf:dev` (ticket 004-8); spec read through |
+
+Callers updated: none. Follow-ups: none (`SpotifyCard`'s own 20-row ceiling stays as a safety cap above the server's 15).
+`/code-audit`: not needed (docs only).
