@@ -69,17 +69,17 @@ build has no `wrangler.jsonc`, so the Worker gets an auto name, and the two live
 No UI change. Nothing to add.
 
 ## Acceptance criteria
-- [ ] Pushing `main` produces a Cloudflare deployment named `aelfricezekielamor`, and Vercel still deploys as before.
-- [ ] A pull-request branch builds a Cloudflare Preview without errors.
-- [ ] On the Cloudflare URL: the site loads, a deep link (e.g. `/does-not-exist`) serves `index.html`,
+- [x] Pushing `main` produces a Cloudflare deployment named `aelfricezekielamor`, and Vercel still deploys as before.
+- [x] A pull-request branch builds a Cloudflare Preview without errors.
+- [x] On the Cloudflare URL: the site loads, a deep link (e.g. `/does-not-exist`) serves `index.html`,
       and `/api/github` and `/api/wakatime` return the same JSON shape as on Vercel.
-- [ ] A second `/api/github` request within 10 minutes is a cache hit (no GitHub call).
-- [ ] `POST /api/github` → 405; `/api/nope` → 404 JSON.
-- [ ] `npm run cf:dev` serves the built site and both endpoints locally.
-- [ ] `.dev.vars` and `.wrangler/` are git-ignored; no secret in any committed file.
-- [ ] `npm run dev` and the Vercel functions behave exactly as before.
-- [ ] `npm run lint`, `npm run typecheck` and `npm run build` pass
-- [ ] `/code-audit` is clean
+- [x] A second `/api/github` request within 10 minutes is a cache hit (no GitHub call).
+- [x] `POST /api/github` → 405; `/api/nope` → 404 JSON.
+- [x] `npm run cf:dev` serves the built site and both endpoints locally.
+- [x] `.dev.vars` and `.wrangler/` are git-ignored; no secret in any committed file.
+- [x] `npm run dev` and the Vercel functions behave exactly as before.
+- [x] `npm run lint`, `npm run typecheck` and `npm run build` pass
+- [x] `/code-audit` is clean
 
 ## Decisions
 - **Workers with static assets, not Pages:** Cloudflare's dashboard is "Workers & Pages", but new projects
