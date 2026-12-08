@@ -34,3 +34,53 @@ Callers updated: `index.html` only (nothing else referenced the favicon). Follow
 | 3 | style | `tsconfig.api.json` | `module`/`moduleResolution`: `ESNext`/`bundler` | `NodeNext`/`NodeNext` | type check now fails (TS2835) on an extensionless import, before it can ship | No | removed one extension on purpose: typecheck failed with TS2835; restored |
 
 Callers updated: none (same exports and responses). Follow-ups: confirm both cards on the live site after the deploy. `/code-audit`: clean (6 files).
+
+## 2026-12-07 · Palette close moved the page (Lenis stop → lock)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | function | `src/lib/motion.ts` (`startSmoothScroll`) | `lenis.stop()` / `start()` while a dialog locks the page | `lenis.lock()` / `unlock()` | `stop()` adds `overflow: clip` to `<html>`; removing it after Radix released its lock moved the page up ~42 px on every palette or drawer close | Yes — closing the palette leaves the page where it was | 3 open/close cycles: drift 0 (was −42 px each); palette list wheel down/up works, page still; wheel on backdrop doesn't scroll the page |
+
+Callers updated: none. Follow-ups: none. `/code-audit`: clean (13 files).
+
+## 2026-12-07 · Theme reveal starts at the click point
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | component | `src/components/palette/CommandPalette.tsx` (`revealOriginFor`, `onPointerUp`) | circle started at the chosen row's centre | starts at the exact click/tap point on that row; keyboard: the row's icon (`data-palette-icon`) | the palette is centred, so the row's centre looked like the screen centre | Yes — the circle visibly grows from where you clicked in the palette | 1440 px click at the row's right end → (959, 553); Enter → icon (427, 230); 375 px tap → (80, 736) |
+| 2 | spec | `docs/specs/001-theme-circular-reveal.md` | "centred on where the chosen row was" | "centred on the exact click/tap point; keyboard: the row's icon" | spec follows the change | No | — |
+
+Callers updated: none (`onAction` signature unchanged). Follow-ups: none. `/code-audit`: clean (14 files).
+
+## 2026-12-07 · Theme reveal starts inside the palette (spec 001 change)
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | spec | `docs/specs/001-theme-circular-reveal.md` | palette closes, then the reveal starts from the row's centre | palette stays open, the reveal starts at the exact press point, the palette closes after | owner: the circle looked like it started at the centre, not in the palette | Yes — design | spec Design, Acceptance, Decisions and Changelog updated |
+| 2 | component | `src/components/palette/CommandPalette.tsx` (`select`, `revealOriginFor`) | `toggle-theme` deferred to `onCloseAutoFocus`, origin = row centre | runs at once; origin = pointer-up point on the row, or the row icon for keyboard; closes when the action's promise settles | as above | Yes — the palette stays visible during the 600 ms reveal | click (384, 203) → centre (384.0, 203.0); Enter → icon (347, 217.5); 375 px tap (300, 120) → (300, 120) |
+| 3 | function | `src/lib/theme-transition.ts`, `src/index.css` | CSS `@keyframes` reading `--reveal-x/y/r` on `<html>` | `element.animate()` on `::view-transition-new(root)` with explicit values; returns a promise | no reliance on CSS variables reaching the view-transition layers | No visual change in Chromium | keyframes read back from the running animation |
+| 4 | function | `src/context/ui-provider.tsx` (`onAction`) | returned nothing | returns the reveal's promise for `toggle-theme` | lets the palette close when the reveal ends | No | as #2 |
+
+Callers updated: `CommandPalette` (only caller of `onAction`). Follow-ups: try it in Firefox/Safari and in a normal browser window. `/code-audit`: clean (14 files).
+
+## 2026-12-08 · Theme reveal follows the cursor; Strava routes paginate by three rows
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | function | new `src/lib/pointer.ts` (`currentPointer`) | — | page-wide `pointermove/down/up` listener; returns the mouse/pen position, or a tap point for 1 s | the reveal should start under the cursor | No on its own | used by #2 |
+| 2 | component | `src/components/palette/CommandPalette.tsx` (`revealOriginFor`) | pointer-up point if on the row, else the row icon (keyboard) | the cursor position for click **and** Enter; tap point on touch; row icon only with no pointer | owner on Brave saw the circle start away from the cursor (bottom-left) | Yes — the circle starts under the cursor even when choosing with Enter | pane: hover (1120, 672) then Enter → circle at (1120, 672). Brave 158 (owner's browser, before this change): click (1200, 252) → circle (1200, 252); Enter → row icon (667, 252) |
+| 3 | spec | `docs/specs/001-theme-circular-reveal.md` | keyboard: row icon | keyboard: cursor, row icon as fallback | as #2 | Yes | Changelog updated |
+| 4 | component | `src/components/activity/StravaCard.tsx` (`RunGrid`, new `Pager`, `pageItems`) | 16 routes per page; "← Newer · n / m · Older →" only when > 1 page | 3 full rows per page (2/3/4 columns → 6/9/12 routes); "← Previous", numbered page buttons in the middle (current highlighted, `aria-current`), "Next →"; ellipsis past 7 pages; page clamped on resize; pager always shown | owner wanted 3 rows and numbered pagination | Yes — layout and pager | 375 px: 2 cols, 6 tiles, "Previous 1 2 Next"; Next → 5 tiles, Next disabled; "1" and Previous work. 700 px: 3 cols, page 2 = 2 tiles. 1280 px: 4 cols, 11 tiles, 1 page, both edges disabled; dark theme pager screenshot |
+| 5 | function | new `src/hooks/useGridColumns.ts` | — | current column count from `matchMedia`, matching the grid's breakpoints | page size follows the visible columns | No | as #4 |
+
+Callers updated: none outside these files. Follow-ups: re-test the reveal in Brave by eye (the extension can't screenshot during a view transition). Not checked: the ellipsis path (needs more than 7 pages; there are 11 routes). `/code-audit`: clean (17 files).
+
+## 2026-12-08 · Theme reveal from the bottom-left; palette stays open after toggling
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | component | `src/components/palette/CommandPalette.tsx` (`select`) | reveal from the mouse cursor (row icon with no pointer); palette closed when the reveal ended | reveal from the viewport's bottom-left `{ x: 0, y: innerHeight }`; palette stays open; focus returns to the search input | owner wants a fixed bottom-left start and to toggle repeatedly | Yes — fixed start corner; palette no longer closes on "Toggle theme" | 1280×800: click → `circle(0px at 0px 800px)` → `circle(1510px …)`, screenshot shows the circle growing from the bottom-left; palette open after, label flipped; second toggle with Enter from the same palette, same origin; typing after the click goes into the input. 375×812 tap → `(0, 812)`, palette open, input focused |
+| 2 | function | `src/lib/pointer.ts` | cursor tracker | deleted | no longer used | No | `grep` finds no references; build passes |
+| 3 | spec | `docs/specs/001-theme-circular-reveal.md` | start at cursor; palette closes after | bottom-left; palette stays open | as #1 | Yes | Changelog entry added |
+
+Callers updated: none (`onAction` signature unchanged). Follow-ups: none. Not checked: Firefox/Safari. `/code-audit`: clean.
