@@ -2,7 +2,7 @@
 // The Worker's name in the Cloudflare dashboard comes from "name".
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "aelfricezekielamor",
+  "name": "portfolio",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   // Fills process.env from the Worker's secrets, so the api/ handlers run unchanged.
