@@ -13,7 +13,8 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 /**
  * Smooth, eased wheel scrolling (Lenis). Native scrolling is kept for touch and
  * for anyone who asked for reduced motion. While a dialog (palette, drawer)
- * locks the page, Lenis pauses so the dialog's own list scrolls normally.
+ * locks the page, Lenis is locked: wheel and touch on the page behind do nothing,
+ * while the dialog's own list scrolls natively (see `prevent`).
  */
 function startSmoothScroll(): () => void {
   if (reducedMotion()) return () => {};
@@ -29,8 +30,10 @@ function startSmoothScroll(): () => void {
   document.documentElement.style.scrollBehavior = "auto";
 
   const sync = () => {
-    if (document.body.hasAttribute("data-scroll-locked")) lenis?.stop();
-    else lenis?.start();
+    // lock(), not stop(): stop() puts `overflow: clip` on <html>, and removing it after Radix
+    // has released its own scroll lock moved the page up ~40px every time a dialog closed.
+    if (document.body.hasAttribute("data-scroll-locked")) lenis?.lock();
+    else lenis?.unlock();
   };
   const observer = new MutationObserver(sync);
   observer.observe(document.body, { attributes: true, attributeFilter: ["data-scroll-locked"] });
