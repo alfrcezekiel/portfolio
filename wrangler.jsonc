@@ -1,0 +1,23 @@
+// Cloudflare Workers deployment (spec 002). Vercel ignores this file.
+// The Worker's name in the Cloudflare dashboard comes from "name", and it must match the Worker's
+// name there or Workers Builds fails. Address: aelfricezekielamor.<account-subdomain>.workers.dev
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aelfricezekielamor",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Fills process.env from the Worker's secrets, so the api/ handlers run unchanged.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Static files are served without waking the Worker; only /api/* runs it.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Pull-request builds run `npx wrangler preview`, which refuses to start without this block.
+  // Empty = Previews use the top-level settings above. Previews don't inherit production
+  // secrets: set GITHUB_TOKEN once with `npx wrangler preview base-config secret put GITHUB_TOKEN`.
+  "previews": {}
+}

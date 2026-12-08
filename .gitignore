@@ -31,3 +31,7 @@ export_*.zip
 .env
 .env.*
 !.env.example
+
+# Cloudflare Workers (spec 002): local state, and local Worker secrets for `npm run cf:dev`.
+.wrangler/
+.dev.vars*

@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2024"],
+    // Workers runtime types from `npm run cf:types`, plus Node's for nodejs_compat (process.env).
+    "types": ["./worker-configuration.d.ts", "node"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  // The Worker for Cloudflare (spec 002). It imports the api/ handlers, which tsconfig.api.json
+  // also checks under Node's rules, so both platforms stay type-correct.
+  "include": ["worker"]
+}

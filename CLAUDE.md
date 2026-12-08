@@ -1,13 +1,15 @@
 # Portfolio — working notes for Claude
 
-Personal portfolio of Aelfric Ezekiel "Fric" Amor, deployed on Vercel.
+Personal portfolio of Aelfric Ezekiel "Fric" Amor, deployed on Vercel and on Cloudflare Workers (spec 002).
 Vite 7 · React 19 · TypeScript (strict) · Tailwind CSS 4 · cmdk command palette · Lenis smooth scroll.
-Server code: Vercel Node functions in `api/` (run locally by a Vite plugin in `vite.config.ts`).
+Server code: Vercel Node functions in `api/` (run locally by a Vite plugin in `vite.config.ts`); the Cloudflare
+Worker `worker/index.ts` calls the same `GET()` handlers, so change logic in `api/` only.
 
 ## Commands
 
 - `npm run dev` — site plus `/api` functions on http://localhost:5173
 - `npm run lint` · `npm run typecheck` · `npm run build`
+- `npm run cf:dev` — build, then run the Cloudflare Worker copy on http://localhost:8787 · `npm run cf:types` after editing `wrangler.jsonc`
 - `npm run strava:import -- <unzipped export folder>` — writes `public/data/runs.json`
 
 ## Where things live
@@ -33,7 +35,7 @@ Server code: Vercel Node functions in `api/` (run locally by a Vite plugin in `v
 
 - **No secrets in the repo or the browser.** Tokens (e.g. `GITHUB_TOKEN`) live only in `.env.local`
   (git-ignored) and in Vercel → Settings → Environment Variables. Read them only in `api/` via
-  `process.env`. Never give a secret a `VITE_` prefix: Vite puts every `VITE_` variable in the public bundle.
+  `process.env`. On Cloudflare they are Worker **Secrets** (`wrangler secret put`), never `vars` in `wrangler.jsonc`. Never give a secret a `VITE_` prefix: Vite puts every `VITE_` variable in the public bundle.
   Never return a token or an upstream error body from an `api/` function.
 - **Never paste a token into chat or code.** If one leaks, revoke it at the provider first, then remove it.
 - **Private data stays out**: no phone number, no references, no raw Strava export or GPS points

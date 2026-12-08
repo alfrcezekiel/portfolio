@@ -84,3 +84,16 @@ Callers updated: none outside these files. Follow-ups: re-test the reveal in Bra
 | 3 | spec | `docs/specs/001-theme-circular-reveal.md` | start at cursor; palette closes after | bottom-left; palette stays open | as #1 | Yes | Changelog entry added |
 
 Callers updated: none (`onAction` signature unchanged). Follow-ups: none. Not checked: Firefox/Safari. `/code-audit`: clean.
+
+## 2026-12-08 · Cloudflare PR builds fail; Worker renamed
+
+| # | Target | File(s) | Before | After | Why | Behaviour change | Verified |
+|---|---|---|---|---|---|---|---|
+| 1 | data | `wrangler.jsonc` | no `previews` block | `"previews": {}` | PR builds run `npx wrangler preview`, which exits with "missing a `previews` block" | Yes — PR branches now build a Cloudflare Preview | `wrangler preview` locally: old config → same error as CI; new config → Preview created at `feat-cloudflare-workers-aelfricezekielamor.<sub>.workers.dev`; `/` 200, `/does-not-exist` 200, `/api/wakatime` 200, `/api/github` 503 (no Preview secret yet) |
+| 2 | data | `wrangler.jsonc` | `"name": "portfolio"` | `"name": "aelfricezekielamor"` | owner wants the Worker named like the Vercel site; `*.pages.dev` isn't available to Workers | Yes — address `aelfricezekielamor.<sub>.workers.dev` | the dashboard Worker is already named `aelfricezekielamor` (Preview API calls hit it); `wrangler deploy --dry-run`; types unchanged |
+| 3 | spec | `docs/specs/002-cloudflare-workers-deploy.md` | name `portfolio`, no previews | new name, `previews` block, PR-build criterion, Changelog | as #1–2 | Yes | read through |
+| 4 | data | `README.md` (Deploy) | name `portfolio`; rename in one place | new name; rename in both places; Preview URL; `wrangler preview base-config secret put GITHUB_TOKEN`; no `pages.dev` for Workers | as #1–2 | No (docs) | read through |
+
+Callers updated: none (the name isn't used in code). Follow-ups: owner sets the Previews Base `GITHUB_TOKEN`
+secret. Not checked: a Cloudflare-hosted PR build (needs a push). Note: the local `wrangler preview` check ran
+logged in, so it updated the real `feat/cloudflare-workers` Preview. `/code-audit`: clean (3 files).
