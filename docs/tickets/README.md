@@ -13,3 +13,8 @@ Build tickets made with `/tickets`, grouped by spec. Tick a line when its ticket
 - [x] [002-1 Wrangler config, types and ignores](002-1-wrangler-setup.md) — done
 - [x] [002-2 Worker: route /api to the shared handlers, with edge cache](002-2-worker-api-router.md) — done
 - [x] [002-3 Deploy docs and Cloudflare dashboard setup](002-3-deploy-docs.md) — done
+
+## 003 · Add Cloudflare, GitHub Actions, CI/CD, GitLab and Jira to the tech stack
+
+- [x] [003-1 Hand-drawn CI/CD Pipelines logo](003-1-cicd-logo.md) — done
+- [x] [003-2 Add the five new stack entries](003-2-stack-entries.md) — done

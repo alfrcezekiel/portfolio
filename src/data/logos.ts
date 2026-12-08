@@ -1,7 +1,7 @@
 /**
  * Logos used in place of (or in addition to) simple-icons.
  * Full-color logos come from the SVG Logos set by Gil Barbara (CC0-1.0,
- * https://github.com/gilbarbara/logos). SQL's database icon is drawn for this site.
+ * https://github.com/gilbarbara/logos). SQL's database icon and the CI/CD loop are drawn for this site.
  * Single-color black logos switch to the text color in dark mode (see StackLogo).
  */
 import type { Logo } from "@/data/portfolio";
@@ -11,6 +11,16 @@ export const sqlLogo: Logo = {
   title: "SQL",
   hex: "0E7490",
   path: "M12 2C7.03 2 3 3.79 3 6v12c0 2.21 4.03 4 9 4s9-1.79 9-4V6c0-2.21-4.03-4-9-4zm0 2c4.42 0 7 1.45 7 2s-2.58 2-7 2-7-1.45-7-2 2.58-2 7-2zM5 8.75C6.67 9.53 9.18 10 12 10s5.33-.47 7-1.25V12c0 .55-2.58 2-7 2s-7-1.45-7-2zm0 6C6.67 15.53 9.18 16 12 16s5.33-.47 7-1.25V18c0 .55-2.58 2-7 2s-7-1.45-7-2z",
+};
+
+/**
+ * CI/CD has no brand logo: two curved arrows chasing each other round a circle,
+ * the usual build → deploy → repeat loop. Gray, so it follows the text color in dark mode.
+ */
+export const cicdLogo: Logo = {
+  title: "CI/CD Pipelines",
+  hex: "52525B",
+  path: "M3.07 8.75A9.5 9.5 0 0 1 19.06 5.64L16.68 7.78A6.3 6.3 0 0 0 6.08 9.85ZM15.05 9.26L20.69 4.17L19.78 10.63ZM20.93 15.25A9.5 9.5 0 0 1 4.94 18.36L7.32 16.22A6.3 6.3 0 0 0 17.92 14.15ZM8.95 14.74L3.31 19.83L4.22 13.37Z",
 };
 
 /** VS Code: official full-color logo. */
