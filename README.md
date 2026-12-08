@@ -1,7 +1,7 @@
 # Aelfric Ezekiel Amor (Fric) · Portfolio
 
 Single-page portfolio with a command palette (⌘K / Ctrl+K) and a role-typing terminal.
-Live at <https://aelfricezekielamor.vercel.app>.
+Live at <https://aelfricezekielamor.vercel.app> (Vercel), with a second copy on Cloudflare Workers.
 
 Built with React 19, Vite 7, TypeScript, Tailwind CSS 4 and [cmdk](https://cmdk.paco.me).
 
@@ -14,6 +14,7 @@ npm run lint
 npm run typecheck
 npm run build      # outputs dist/
 npm run preview    # serves the build
+npm run cf:dev     # builds, then runs the Cloudflare Worker copy on http://localhost:8787
 ```
 
 ## Where things are
@@ -26,7 +27,8 @@ npm run preview    # serves the build
 | `src/components/nav/` | Desktop `SideNav` and the shared `NavList` |
 | `src/components/activity/` | Live activity cards: GitHub, WakaTime, Strava, and the shared `Heatmap` |
 | `src/data/live.ts` | Settings for the live activity feeds (no secrets) |
-| `api/` | Vercel server functions: `github.ts`, `wakatime.ts` (also run by `npm run dev`) |
+| `api/` | Server functions: `github.ts`, `wakatime.ts`. Vercel runs them directly; `npm run dev` and the Cloudflare Worker call the same `GET()` |
+| `worker/index.ts` · `wrangler.jsonc` | Cloudflare Worker: serves `dist/` and routes `/api/*` to the `api/` handlers |
 | `scripts/strava-import.ts` | Turns your Strava export into `public/data/runs.json` (`npm run strava:import`) |
 | `src/components/sections/` | One file per page section |
 | `src/components/stack/` | Tech stack: `Marquee`, `InstallLog`, `StackGrid`, `StackLogo` |
@@ -46,12 +48,12 @@ npm run preview    # serves the build
 Each card shows a quiet "unavailable" note until its feed is connected.
 
 **GitHub contributions** come from `api/github.ts`. GitHub and WakaTime are cached for 10 minutes at
-Vercel's edge, and an open page refetches them every 5 minutes, so new activity shows up within ~15 minutes.
+the edge (Vercel's, or Cloudflare's cache in the Worker), and an open page refetches them every 5 minutes, so new activity shows up within ~15 minutes.
 
 1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with
    "Public Repositories (read-only)" access and nothing else.
 2. Local: copy `.env.example` to `.env.local` and set `GITHUB_TOKEN`. `.env.local` is git-ignored.
-3. Production: add `GITHUB_TOKEN` in Vercel → Project → Settings → Environment Variables, then redeploy.
+3. Production: add `GITHUB_TOKEN` on each platform (see [Deploy](#deploy)), then redeploy.
 
 **WakaTime** uses WakaTime's public share link, so no API key is needed. The card mirrors the GitHub one:
 coding time, current and longest streak, and a year heat-map.
@@ -79,6 +81,44 @@ just each run's Strava activity link.
 Records are worked out from each run's GPS timestamps, so they can differ slightly from Strava's own
 best efforts. The links open the activity on Strava, which shows whatever Strava shows publicly:
 turn on Strava's map privacy (Settings → Privacy Controls → Map Visibility) to hide your start and end there too.
+
+## Deploy
+
+The same `main` branch deploys to two places. Each platform builds the repo itself on every push;
+there is nothing to run by hand.
+
+### Vercel
+
+1. Vercel → Add New → Project → import this repository. The Vite preset is detected; keep the defaults
+   (build `npm run build`, output `dist`). The functions in `api/` are picked up automatically.
+2. Project → Settings → Environment Variables: add `GITHUB_TOKEN` for Production (and Preview if wanted).
+3. Push to `main`.
+
+### Cloudflare Workers
+
+`wrangler.jsonc` describes the Worker: its name (`"name": "portfolio"`, which is what the dashboard shows),
+the static files in `dist/`, and `worker/index.ts`, which answers `/api/*` with the same handlers Vercel runs.
+
+1. Cloudflare dashboard → Workers & Pages → Create → **Import a repository** → pick this repository.
+2. Build settings: build command `npm run build`, deploy command `npx wrangler deploy`, production
+   branch `main`. Leave the root directory empty.
+3. Add the token as a **Secret** (never as a plain variable, and never in `wrangler.jsonc`):
+   Worker → Settings → Variables and Secrets → Add → type *Secret*, name `GITHUB_TOKEN`; or from a terminal:
+
+   ```bash
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+4. Push to `main`. The site appears at `https://portfolio.<your-subdomain>.workers.dev`.
+   To rename the Worker, change `"name"` in `wrangler.jsonc` and push (or rename it in its Settings).
+
+After the first deploy, open `/api/github` twice in the browser's network tab: the second answer should
+carry `x-edge-cache: HIT`. If it stays `MISS` on `workers.dev`, add a custom domain (Worker → Settings →
+Domains & Routes); Cloudflare's cache is only promised on custom domains.
+
+**Locally:** `npm run cf:dev` builds the site and runs the Worker on <http://localhost:8787>, reading
+`GITHUB_TOKEN` from `.env.local` (or from a `.dev.vars` file if you make one; both are git-ignored).
+After editing `wrangler.jsonc`, run `npm run cf:types` to refresh `worker-configuration.d.ts`.
 
 ## Placeholders
 
